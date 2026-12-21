@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill-rule="evenodd" stroke-linejoin="round" role="img" aria-label="Hairpin Heroes">
+<title>Hairpin Heroes</title>
+<rect x="0" y="0" width="320" height="320" rx="0" fill="#091738"/>
+<g transform="translate(174 57) scale(.95) rotate(-5) skewX(-16)">
+<path fill="#FC281F" d="M5 30H-38 A78 78 0 0 0 -38 186H5V148H-38A40 40 0 0 1 -38 68H5Z"/>
+<path fill="#FFF8E3" d="M-38 186 A78 78 0 0 1 -71.843 178.276 L-55.355 144.039 A40 40 0 0 0 -38 148Z"/>
+<path fill="#FFF8E3" d="M-98.983 156.632 A78 78 0 0 1 -114.044 125.357 L-76.997 116.901 A40 40 0 0 0 -69.273 132.94Z"/>
+<path fill="#FFF8E3" d="M-114.044 90.643 A78 78 0 0 1 -98.983 59.368 L-69.273 83.06 A40 40 0 0 0 -76.997 99.099Z"/>
+<path fill="#FFF8E3" d="M-71.843 37.724 A78 78 0 0 1 -38 30 L-38 68 A40 40 0 0 0 -55.355 71.961Z"/>
+<path fill="#FFF8E3" d="M0 4 Q0 0 4 0 H32 Q36 0 36 4 V35 H66 V4 Q66 0 70 0 H98 Q102 0 102 4 V96 Q102 100 98 100 H70 Q66 100 66 96 V65 H36 V96 Q36 100 32 100 H4 Q0 100 0 96Z"/>
+<path fill="#FFDA15" d="M0 120 Q0 116 4 116 H32 Q36 116 36 120 V151 H66 V120 Q66 116 70 116 H98 Q102 116 102 120 V212 Q102 216 98 216 H70 Q66 216 66 212 V181 H36 V212 Q36 216 32 216 H4 Q0 216 0 212Z"/>
+</g>
+</svg>

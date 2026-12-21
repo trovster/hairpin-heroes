@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill-rule="evenodd" stroke-linejoin="round" role="img" aria-label="Hairpin Heroes">
+<title>Hairpin Heroes</title>
+<rect x="0" y="0" width="320" height="320" rx="0" fill="#091738"/>
+<defs>
+<linearGradient id="ivory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.053" stop-color="#fff"/><stop offset="0.054" stop-color="#FFF8E3"/><stop offset="0.84" stop-color="#FFF8E3"/><stop offset="0.841" stop-color="#BBDAF2"/><stop offset="1" stop-color="#BBDAF2"/></linearGradient>
+<linearGradient id="yellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF497"/><stop offset="0.053" stop-color="#FFF497"/><stop offset="0.054" stop-color="#FFDA15"/><stop offset="0.835" stop-color="#FFDA15"/><stop offset="0.836" stop-color="#FF9512"/><stop offset="1" stop-color="#FF9512"/></linearGradient>
+</defs><g transform="translate(185 66) scale(.845) rotate(-5) skewX(-16)">
+<path fill="#2460CB" d="M0 4Q0 0 4 0L32 0Q34.319 0 35.293 1.344L43.993 13.344Q44.7 14.319 44.7 16L44.7 47L36 35L66 35L66 4Q66 0 70 0L98 0Q100.319 0 101.293 1.344L109.993 13.344Q110.7 14.319 110.7 16L110.7 108Q110.7 112 106.7 112L78.7 112Q76.381 112 75.407 110.656L66.707 98.656Q66 97.681 66 96L66 65L74.7 77L44.7 77L44.7 108Q44.7 112 40.7 112L12.7 112Q10.381 112 9.407 110.656L0.707 98.656Q0 97.681 0 96L0 4ZM0 120Q0 116 4 116L32 116Q34.319 116 35.293 117.344L43.993 129.344Q44.7 130.319 44.7 132L44.7 163L36 151L66 151L66 120Q66 116 70 116L98 116Q100.319 116 101.293 117.344L109.993 129.344Q110.7 130.319 110.7 132L110.7 224Q110.7 228 106.7 228L78.7 228Q76.381 228 75.407 226.656L66.707 214.656Q66 213.681 66 212L66 181L74.7 193L44.7 193L44.7 224Q44.7 228 40.7 228L12.7 228Q10.381 228 9.407 226.656L0.707 214.656Q0 213.681 0 212L0 120Z"/>
+<path fill="#091738" stroke="#091738" stroke-width="6" d="M0 4 Q0 0 4 0 H32 Q36 0 36 4 V35 H66 V4 Q66 0 70 0 H98 Q102 0 102 4 V96 Q102 100 98 100 H70 Q66 100 66 96 V65 H36 V96 Q36 100 32 100 H4 Q0 100 0 96Z M0 120 Q0 116 4 116 H32 Q36 116 36 120 V151 H66 V120 Q66 116 70 116 H98 Q102 116 102 120 V212 Q102 216 98 216 H70 Q66 216 66 212 V181 H36 V212 Q36 216 32 216 H4 Q0 216 0 212Z"/>
+<path fill="#091738" d="M-3 9H-38 A99 99 0 0 0 -38 207 H-3 V87 H-3Z"/>
+<path fill="#FC281F" d="M-7 9 H-38 A99 99 0 0 0 -38 207 H-7 V189H-38 A81 81 0 0 1 -38 27 H-7Z"/>
+<path fill="#FFF8E3" d="M-38 207 A99 99 0 0 1 -65.892 202.99 L-60.82 185.719 A81 81 0 0 0 -38 189Z"/>
+<path fill="#FFF8E3" d="M-91.523 191.284 A99 99 0 0 1 -112.819 172.831 L-99.216 161.044 A81 81 0 0 0 -81.792 176.142Z"/>
+<path fill="#FFF8E3" d="M-128.054 149.126 A99 99 0 0 1 -135.992 122.089 L-118.176 119.528 A81 81 0 0 0 -111.68 141.649Z"/>
+<path fill="#FFF8E3" d="M-135.992 93.911 A99 99 0 0 1 -128.054 66.874 L-111.68 74.351 A81 81 0 0 0 -118.176 96.472Z"/>
+<path fill="#FFF8E3" d="M-112.819 43.169 A99 99 0 0 1 -91.523 24.716 L-81.792 39.858 A81 81 0 0 0 -99.216 54.956Z"/>
+<path fill="#FFF8E3" d="M-65.892 13.01 A99 99 0 0 1 -38 9 L-38 27 A81 81 0 0 0 -60.82 30.281Z"/>
+<path fill="#FFDA15" d="M-3 35 H-38 A73 73 0 0 0 -38 181 H-3 V151 H-38 A43 43 0 0 1 -38 65 H-3Z"/>
+<path fill="#FFF8E3" d="M3 35 H-38 A73 73 0 0 0 -111 108 H-81 A43 43 0 0 1 -38 65 H3Z"/>
+<path fill="#FFDA15" d="M-6 151H3V181H-6Z"/>
+<path fill="url(#ivory)" d="M0 4 Q0 0 4 0 H32 Q36 0 36 4 V35 H66 V4 Q66 0 70 0 H98 Q102 0 102 4 V96 Q102 100 98 100 H70 Q66 100 66 96 V65 H36 V96 Q36 100 32 100 H4 Q0 100 0 96Z"/>
+<path fill="url(#yellow)" d="M0 120 Q0 116 4 116 H32 Q36 116 36 120 V151 H66 V120 Q66 116 70 116 H98 Q102 116 102 120 V212 Q102 216 98 216 H70 Q66 216 66 212 V181 H36 V212 Q36 216 32 216 H4 Q0 216 0 212Z"/>
+</g>
+</svg>
