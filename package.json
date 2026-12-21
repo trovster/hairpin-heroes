@@ -1,0 +1,7 @@
+{
+  "name": "hairpin-heroes",
+  "description": "Tiny cars. Tight tracks. Turbo-charged.",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module"
+}
