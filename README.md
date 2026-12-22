@@ -48,6 +48,8 @@ To try a layout without adding it to the game, put it in the address:
 
 `theme` is `street`, `rally` or `circuit`, `mode` is `beginner`, `expert` or `pro`, and `view` is `overview` or `inside`. All three are optional.
 
+To open every track in every mode, add `?unlock`. Leave it out and the locks are back. Races you finish are still saved, so a win counts as usual.
+
 | Piece | Meaning |
 | --- | --- |
 | `S` | Straight (`4S` is four of them; a number repeats any piece) |

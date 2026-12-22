@@ -25,6 +25,13 @@ test('winning track 4 opens Rally, winning track 8 opens Circuit, winning the la
   const p = new Profile()
   for (let i = 0; i < 12; i++) { assert.ok(p.open(i, 'beginner') && !p.open(i + 1, 'beginner')); assert.equal(p.finish(i, 'beginner', 1, 30), i < 11) }
 })
+test('unlocking opens every track in every mode, and is not saved', () => {
+  const p = new Profile()
+  p.unlocked = true
+  assert.deepEqual(MODE_KEYS.map(mode => open(p, mode)), [12, 12, 12]); assert.ok(!p.open(12, 'pro'))
+  p.finish(4, 'pro', 3, 30)
+  assert.equal(open(new Profile()), 1)
+})
 test('unreadable or wrong saved data starts a fresh profile', () => {
   for (const bad of ['{', 'null', '7', '[]', '"x"', '{"bests":[1],"colour":"red","tracks":{}}', '{"bests":{"0:beginner":{"place":0,"lap":-1},"x":1},"colour":99,"mode":"god","tracks":[{"name":1},null]}']) {
     store.set('hh:profile', bad)

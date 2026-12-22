@@ -41,8 +41,8 @@ export class UI {
 
   constructor(game: Game, input: Input, profile: Profile) {
     this.game = game; this.profile = profile; this.colour = profile.colour
-    // Carry on from the newest track that is open.
-    while (profile.open(this.track + 1, profile.mode)) this.track++
+    // Carry on from the first track still to be won.
+    while (this.track < TRACKS.length - 1 && profile.won(this.track, profile.mode)) this.track++
     this.hud = new Hud(input, () => game.cameras.cycle(), () => this.pause())
     this.builder = new Builder(profile, {
       draw: (text, theme) => { if (this.view === 'builder' && !this.run) { game.draft(text, theme); this.backdrop(theme) } },

@@ -28,6 +28,8 @@ export class Profile {
   tilt = false
   mode: Mode = 'beginner'
   tracks: SavedTrack[] = []
+  /** Every track is open (`?unlock`). Never saved. */
+  unlocked = false
   private bests = new Map<string, Best>()
 
   constructor() {
@@ -54,7 +56,7 @@ export class Profile {
   /** Won in this mode or a harder one. */
   won(track: number, mode: Mode) { return MODE_KEYS.slice(MODE_KEYS.indexOf(mode)).some(m => this.best(track, m)?.place === 1) }
   /** The first track is always open. A win opens the next one in the same mode and any easier one: so winning track 4 opens Rally. */
-  open(track: number, mode: Mode) { return track === 0 || (track < TRACKS.length && this.won(track - 1, mode)) }
+  open(track: number, mode: Mode) { return track === 0 || (track < TRACKS.length && (this.unlocked || this.won(track - 1, mode))) }
   /** Record a finished race. Says whether it opened the next track in that mode. */
   finish(track: number, mode: Mode, place: number, lap: number) {
     const next = track + 1, was = this.open(next, mode), old = this.best(track, mode)

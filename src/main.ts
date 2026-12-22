@@ -25,8 +25,10 @@ try {
     frame: (race, dt) => ui?.frame(race, dt), lights: stage => ui?.lights(stage), lap: race => ui?.lap(race), finish: race => ui?.finish(race),
   })
   await game.load()
-  ui = new UI(game, input, new Profile())
-  ui.develop(new URLSearchParams(location.search))
+  const query = new URLSearchParams(location.search), profile = new Profile()
+  profile.unlocked = query.has('unlock')
+  ui = new UI(game, input, profile)
+  ui.develop(query)
   if (import.meta.env.DEV) Object.assign(window, { game, ui, ready: true })
   splash.classList.add('done')
 } catch (error) {
