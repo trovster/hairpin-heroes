@@ -12,6 +12,11 @@ export const MODES: Record<Mode, { label: string; laps: number; pace: number; wi
   pro: { label: 'Pro Driver', laps: 3, pace: 1, wits: 0.95, assist: { steer: 0, brake: false, grip: 0.9 } },
 }
 export const RACERS = 6
+/**
+ * What a rival's 100% means, as a share of the fastest that the car can be driven.
+ * ponytail: set with a simulated key-tapping player, not a person. Raise it if Pro Driver is too easy, lower it if it can't be won.
+ */
+const FULL = 0.62
 export const LINE = 13.6 // the start line, from the back of the grid (m)
 const COUNTDOWN = 3.6
 const idle: Controls = { steer: 0, throttle: 0, brake: 0, handbrake: 0 }
@@ -67,7 +72,7 @@ export class Race {
   constructor(path: Path, theme: Theme, { mode, pace = 1, laps, rivals = RACERS - 1, auto = false, seed = 1 }: Options) {
     this.path = path; this.theme = theme; this.mode = mode; this.auto = auto
     this.laps = laps ?? MODES[mode].laps
-    this.pace = pace * MODES[mode].pace
+    this.pace = pace * MODES[mode].pace * FULL
     const line = new RacingLine(path), random = seeded(seed), count = rivals + 1
     this.racers = Array.from({ length: count }, (_, i) => {
       const car = new Car(path, theme), racer = new Racer(car, new Driver(car, line, random)), slot = i ? i - 1 : count - 1
@@ -119,8 +124,8 @@ export class Race {
       const { car, driver } = racer
       // Rivals well ahead of a beginner ease off, so there is always someone to catch.
       if (i && this.mode === 'beginner' && !this.auto) {
-        const ahead = Math.max(0, Math.min(1, (racer.distance - leader - 25) / 60))
-        driver.pace = this.pace * (1.015 - 0.016 * (i - 1)) * (1 - 0.14 * ahead)
+        const ahead = Math.max(0, Math.min(1, (racer.distance - leader - 10) / 50))
+        driver.pace = this.pace * (1.015 - 0.016 * (i - 1)) * (1 - 0.28 * ahead)
       }
       // After the flag the car drives itself round to the end.
       const auto = i > 0 || this.auto || racer.finish > 0

@@ -21,8 +21,8 @@ export const SURFACE: Record<Theme, { grip: number; pace: number }> = {
   street: { grip: 9, pace: 0.95 }, rally: { grip: 5.4, pace: 0.93 }, circuit: { grip: 10.5, pace: 1 },
 }
 const TURN_DRAG = 0.32 // share of speed lost per radian turned
-const STRAIGHTEN = 1.1 // how fast the car lines up with the road when you let go of the steering
-const SLIDE = 0.4 // angle between nose and travel that starts leaving marks (rad)
+const STRAIGHTEN = 2.5 // how fast the car lines up with the road when you let go of the steering
+const SLIDE = 0.25 // angle between nose and travel that starts leaving marks (rad): a tight corner on the limit does, a wide one does not
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x))
@@ -103,6 +103,9 @@ export class Car {
     // Assist: follow part of the bend for the player, but never turn faster than the car can.
     if (this.assist.steer && !this.airborne && this.v > 2) yaw = clamp(yaw + road.curvature * this.v * this.assist.steer, -most, most)
     this.phi = wrap(this.phi + yaw * dt)
+    // Assist: about to run into a barrier? Ease the nose back along the road.
+    const wide = Math.abs(this.d + this.v * Math.sin(this.psi) * 0.4) - (HALF - CAR.halfWidth - 0.25)
+    if (this.assist.steer && wide > 0 && this.d * this.phi > 0) this.phi -= this.phi * Math.min(1, this.assist.steer * 9 * Math.min(1, wide) * dt)
     this.v -= this.v * Math.min(1, Math.abs(yaw) * TURN_DRAG * dt)
     if (!c.steer && !hand && this.v > 2) this.phi -= this.phi * Math.min(1, (STRAIGHTEN + this.assist.steer * 2) * dt)
     const grip = surface.grip * this.assist.grip * (hand ? 0.42 : 1) * (this.airborne ? 0.15 : 1)
@@ -143,10 +146,10 @@ export class Car {
     const into = this.v * Math.sin(this.psi) * side
     if (into <= 0) return
     this.hit = Math.max(this.hit, into)
-    this.v *= 1 - Math.min(0.7, Math.sin(this.psi) ** 2 * 1.3 + into * 0.006) // a graze costs little; a head-on hit costs most of it
+    this.v *= 1 - Math.min(0.7, Math.sin(this.psi) ** 2 + into * 0.005) // a graze costs little; a head-on hit costs most of it
     // Leave at a shallow angle back towards the road, and swing the nose towards parallel.
     const along = Math.cos(this.psi) < 0 ? Math.PI : 0
-    this.psi = wrap(along - side * Math.min(0.3, into * 0.03) * (along ? -1 : 1))
+    this.psi = wrap(along - side * Math.min(0.13, into * 0.02) * (along ? -1 : 1))
     this.phi = wrap(along + wrap(this.phi - along) * 0.35)
   }
 
