@@ -38,7 +38,7 @@ blender -b -P scripts/blender/podium.py    # podium.glb
 blender -b -P scripts/blender/scenery.py   # everything else
 ```
 
-Add `-- --preview` to draw pictures of them in `.ai/renders/`. The game lists the scenery it loads in `src/track/Kit.ts`.
+Add `-- --preview` (`-- --sheet` for the scenery) to draw pictures of them in `.ai/renders/`. The game lists the scenery it loads in `src/track/Kit.ts`.
 
 ## Kit models
 
