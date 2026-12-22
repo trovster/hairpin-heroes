@@ -15,7 +15,7 @@ It needs Python with Pillow (`pip install pillow`) and Chrome or Playwright's he
 | `ui/favicon-32.png` | `brand/favicon.svg` |
 | `ui/apple-touch-icon.png` (180), `ui/icon-192.png`, `ui/icon-512.png` | `brand/icon.svg`, full-bleed on navy |
 | `ui/logo.webp` | `brand/logo.svg`, transparent |
-| `img/<name>.webp` (at most 1920 px wide) | `brand/{key-art,garage,garage-empty,circuit-sky,street-sky,rally-sky}.png`, those that exist |
+| `img/<name>.webp` (at most 1920 px wide) | `brand/{key-art,garage-empty,circuit-sky,street-sky,rally-sky}.png` |
 | `startup/*.png` | `ui/logo.webp` on sky (`scripts/startup-images.py`) |
 
 `public/assets/img/og-image.jpg` (1200 x 630, the social card) is made by hand and committed; the script does not touch it.
@@ -27,6 +27,18 @@ It needs Python with Pillow (`pip install pillow`) and Chrome or Playwright's he
 ## iOS launch images
 
 `npm run startup` draws them and prints the matching `<link rel="apple-touch-startup-image">` tags, already in `index.html` (add new devices to both). The images are not committed; CI runs the script before the build.
+
+## Our own models
+
+The car, garage platform and most of the scenery are built by Blender scripts, modelled on `brand/key-art.png` and `brand/garage.png`. The results in `public/assets/models/brand/` are committed, so Blender is only needed to change them:
+
+```sh
+blender -b -P scripts/blender/car.py       # car.glb: paint is recoloured by the game, and each wheel's origin is its hub
+blender -b -P scripts/blender/podium.py    # podium.glb
+blender -b -P scripts/blender/scenery.py   # everything else
+```
+
+Add `-- --preview` to draw pictures of them in `.ai/renders/`. The game lists the scenery it loads in `src/track/Kit.ts`.
 
 ## Kit models
 

@@ -61,4 +61,4 @@ The twelve tracks are in [src/track/Tracks.ts](src/track/Tracks.ts). The speed o
 
 ## Credits
 
-Scenery models are from the Racing Kit and City Kit Roads by [Kenney](https://kenney.nl) (CC0).
+The pit buildings, flags, barriers and dumpsters are from the Racing Kit and City Kit Roads by [Kenney](https://kenney.nl) (CC0). The other models and the backdrops were made for this game (see [docs/artwork.md](docs/artwork.md)).

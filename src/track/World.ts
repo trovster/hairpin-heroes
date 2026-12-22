@@ -36,7 +36,7 @@ export class World {
   readonly blockers: Box3[] = []
   private path: Path
   private lamps: Mesh<SphereGeometry, MeshBasicMaterial>[] = []
-  private clouds?: InstancedMesh
+  private clouds = new Group()
   private owned: BufferGeometry[] = []
   private places = new Map<PropName | KitName, Matrix4[]>()
 
@@ -55,11 +55,12 @@ export class World {
     for (const [name, matrices] of this.places) {
       const model = models.get(name as KitName) ?? prop(name as PropName), many = new InstancedMesh(model, painted, matrices.length)
       matrices.forEach((matrix, i) => many.setMatrixAt(i, matrix))
-      many.castShadow = name !== 'cloud'; many.receiveShadow = true
-      many.computeBoundingSphere()
-      if (name === 'cloud') this.clouds = many
-      this.group.add(many)
+      const cloud = name.startsWith('cloud')
+      many.castShadow = !cloud; many.receiveShadow = true
+      many.computeBoundingSphere();
+      (cloud ? this.clouds : this.group).add(many)
     }
+    this.group.add(this.clouds)
   }
 
   /** One light that casts shadows, fitted to the board. */
@@ -189,7 +190,7 @@ export class World {
       }
     }
     m.band(ring(x, y - 0.06, z, inner - 0.5, 24), ring(x, y + 0.3, z, inner - 0.7, 24), () => look.lip); m.cap(ring(x, y + 0.3, z, inner - 0.7, 24), look.grass[0])
-    this.put('round', x, z, 0, 0.8, y + 0.3)
+    this.put('tree-round', x, z, 0, 0.85, y + 0.3)
   }
 
   /** Columns under the decks: one wide one where the ground is clear, or a slim pair beside a road below. */
@@ -224,17 +225,11 @@ export class World {
       const slot = gridSlot(i), s = slot.s - LINE + 2.3, mark = (d: number, w: number, from: number, to: number) => m.quad(at(slot.d + d - w / 2, from), at(slot.d + d + w / 2, from), at(slot.d + d + w / 2, to), at(slot.d + d - w / 2, to), '#fff8e3')
       mark(0, 2.5, s, s + 0.14); mark(-1.18, 0.14, s - 1.1, s); mark(1.18, 0.14, s - 1.1, s)
     }
-    const z = f.z - 1.6, post: [string, string, string] = ['#d5ebfc', '#6486a0', '#3f5878'], span = HALF + 0.95
-    for (const side of [-1, 1]) for (let i = 0; i < 6; i++) m.box(f.x + side * span, i * 0.85 - 0.05, z, 0.5, 0.85, 0.5, i % 2 ? '#fff8e3' : BRAND.red)
-    m.box(f.x, 5.05, z, span * 2 + 1.1, 1.5, 0.8, [BRAND.ivory, BRAND.navy, BRAND.navy])
-    for (const side of [-1, 1]) for (let i = 0; i < 20; i++) for (let j = 0; j < 2; j++) {
-      const w = (span * 2 + 1.1) / 20
-      m.box(f.x - span - 0.55 + (i + 0.5) * w, 5.07 + j * 0.24, z + side * 0.41, w, 0.24, 0.02, (i + j) % 2 ? '#fff' : '#111e34')
-    }
+    const z = f.z - 1.6
+    this.put('gantry', f.x, z)
     for (let i = -2; i <= 2; i++) for (const side of [-1, 1]) {
-      m.box(f.x + i * 1.05, 5.62, z + side * 0.41, 0.82, 0.82, 0.05, post)
-      const lamp = new Mesh(new SphereGeometry(0.3, 12, 8), new MeshBasicMaterial({ color: '#39121a' }))
-      lamp.position.set(f.x + i * 1.05, 6.03, z + side * 0.42); lamp.scale.z = 0.5
+      const lamp = new Mesh(new SphereGeometry(0.29, 12, 8), new MeshBasicMaterial({ color: '#39121a' }))
+      lamp.position.set(f.x + i, 5.19, z + side * 0.5); lamp.scale.z = 0.4 // in the gantry's sockets
       this.lamps.push(lamp); this.group.add(lamp); this.owned.push(lamp.geometry)
     }
   }
@@ -268,8 +263,8 @@ export class World {
       if (!free(x, z)) continue
       used.add(x + ',' + z)
       const px = (x + 0.5) * TILE, pz = (z + 0.5) * TILE, turn = side < 0 ? Math.PI / 2 : -Math.PI / 2
-      this.put(side < 0 ? 'grandStandCovered' : i === 1 ? 'pitsOffice' : 'pitsGarage', px + side * 0.3, pz, turn, 0.92)
-      block(px, pz, side < 0 ? 9 : 5, 3.8)
+      this.put(side < 0 ? 'grandstand' : i === 1 ? 'pitsOffice' : 'pitsGarage', px + side * 0.3, pz, turn, 0.92)
+      block(px, pz, side < 0 ? 6 : 5, 3.8)
     }
     for (let x = -1; x <= COLS; x++) for (let z = -1; z <= ROWS; z++) {
       if (!free(x, z)) continue
@@ -277,32 +272,32 @@ export class World {
       const scatter = (names: readonly (PropName | KitName)[], count: number, spread = 2.6, low = 0.75, high = 1.15) => {
         for (let i = 0; i < count; i++) { const a = random() * 7 + i * 2.4, r = (count > 1 ? 0.45 + 0.55 * random() : random()) * spread; this.put(pick(names), cx + Math.cos(a) * r, cz + Math.sin(a) * r, random() * 6.28, low + random() * (high - low)) }
       }
-      if (open) { if (edge) scatter(theme === 'rally' ? ['pineAmber', 'pineLime'] : ['pine', 'pineLime'], random() < 0.6 ? 1 : 2, 2.2, 0.8, 1.1); continue }
-      if (edge) { if (roll < 0.62) scatter(theme === 'street' ? ['pine', 'round', 'bush'] : theme === 'rally' ? ['pineAmber', 'pineLime', 'rock', 'bushAmber'] : ['pine', 'pineLime', 'bush'], 1 + Math.floor(random() * 2), 2.2, 0.7, 1); continue }
+      if (open) { if (edge) scatter(theme === 'rally' ? ['pine-autumn', 'pine'] : ['pine'], random() < 0.6 ? 1 : 2, 2.2, 0.8, 1.1); continue }
+      if (edge) { if (roll < 0.62) scatter(theme === 'street' ? ['pine', 'tree-round', 'bush'] : theme === 'rally' ? ['pine-autumn', 'pine', 'rock', 'bushAmber'] : ['pine', 'pine', 'bush'], 1 + Math.floor(random() * 2), 2.2, 0.7, 1); continue }
       if (theme === 'street') {
         // Keep the road in sight from above: nothing tall just south of it.
         const behind = [1, 2].find(n => path.cellsAt(x, z - n).length)
         if (roll < 0.46 && behind !== 1) {
-          const tall = !behind && (!road || random() < 0.45), name = tall ? pick(['flatsRed', 'flatsBlue', 'flatsYellow', 'tower'] as const) : pick(['shopRed', 'shopBlue', 'shopYellow'] as const)
-          this.put(name, cx, cz, turn); block(cx, cz, tall ? 13 : 6)
-        } else { scatter(['round', 'pine', 'bush'], 2 + Math.floor(random() * 3)); if (road && random() < 0.5) this.put('lamp', cx + Math.sin(turn) * 3, cz + Math.cos(turn) * 3, turn) }
+          const tall = !behind && (!road || random() < 0.45), name = tall ? pick(['flats-red', 'flats-blue', 'tower-teal'] as const) : pick(['shop-red', 'shop-blue', 'shop-yellow'] as const)
+          this.put(name, cx, cz, turn); block(cx, cz, tall ? 14 : 6)
+        } else { scatter(['tree-round', 'pine', 'bush'], 2 + Math.floor(random() * 3)); if (road && random() < 0.5) this.put('street-lamp', cx + Math.sin(turn) * 3, cz + Math.cos(turn) * 3, turn) }
         if (road && random() < 0.16) this.put(pick(['dumpster', 'construction-barrier']), cx - Math.sin(turn) * 3.3 + Math.cos(turn) * 3, cz - Math.cos(turn) * 3.3 - Math.sin(turn) * 3, turn, 0.8)
       } else if (theme === 'rally') {
         if (roll < 0.09) { this.put('mesa', cx, cz, random() * 6, 0.85 + random() * 0.4); block(cx, cz, 5.5, 2.6) }
-        else if (roll < 0.17 && road) { this.put('tent', cx, cz, turn, 0.78); block(cx, cz, 4, 3) }
-        else if (roll < 0.27 && road) { this.put('hay', cx + Math.sin(turn) * 1.8, cz + Math.cos(turn) * 1.8, turn); scatter(['bushAmber', 'rock'], 2) }
-        else scatter(['pineAmber', 'pineAmber', 'pineLime', 'rock', 'bushAmber'], 3 + Math.floor(random() * 3))
+        else if (roll < 0.17 && road) { this.put('marquee', cx, cz, turn, 0.95); block(cx, cz, 5, 3) }
+        else if (roll < 0.27 && road) { this.put('hay-bales', cx + Math.sin(turn) * 1.8, cz + Math.cos(turn) * 1.8, turn); scatter(['bushAmber', 'rock'], 2) }
+        else scatter(['pine-autumn', 'pine-autumn', 'pine', 'rock', 'bushAmber'], 3 + Math.floor(random() * 3))
       } else {
-        if (roll < 0.1 && road) { this.put(pick(['grandStandAwning', 'grandStandCovered']), cx, cz, turn, 0.9); block(cx, cz, 9, 3.7) }
-        else if (roll < 0.18 && road) { this.put('billboard', cx, cz, turn, 0.8); scatter(['bush', 'pineLime'], 2) }
-        else if (roll < 0.205) { this.put('tent', cx, cz, turn, 0.8); block(cx, cz, 4.5, 3.2) }
+        if (roll < 0.1 && road) { this.put('grandstand', cx, cz, turn, 0.95); block(cx, cz, 6, 3.7) }
+        else if (roll < 0.18 && road) { this.put('billboard', cx, cz, turn, 0.8); scatter(['bush', 'pine'], 2) }
+        else if (roll < 0.205) { this.put('marquee', cx, cz, turn, 0.95); block(cx, cz, 5, 3) }
         else if (roll < 0.29 && road) for (let i = -1; i <= 1; i++) this.put(pick(['flagCheckers', 'flagRed', 'flagGreen']), cx + Math.sin(turn) * 2 + Math.cos(turn) * i * 2.2, cz + Math.cos(turn) * 2 - Math.sin(turn) * i * 2.2, turn, 0.75)
-        else scatter(['pine', 'pine', 'pineLime', 'bush'], 2 + Math.floor(random() * 3))
+        else scatter(['pine', 'pine', 'pine', 'bush'], 2 + Math.floor(random() * 3))
       }
     }
     for (let i = 0; i < 12; i++) {
       const a = Math.PI * (i / 11) + (i % 3) * 0.06, r = 96 + random() * 50
-      this.put('cloud', BOARD.width / 2 + Math.cos(a) * r * 1.15, BOARD.depth / 2 - Math.sin(a) * r, random() * 6, 1.1 + random() * 1.5, -16 + random() * 44)
+      this.put(i % 2 ? 'cloud-a' : 'cloud-b', BOARD.width / 2 + Math.cos(a) * r * 1.15, BOARD.depth / 2 - Math.sin(a) * r, random() * 6, 1.1 + random() * 1.5, -16 + random() * 44)
     }
   }
   private boardCorner(x: number, z: number) { return !((x < 0 || x === COLS) && (z < 0 || z === ROWS)) }
@@ -318,9 +313,9 @@ export class World {
         last = piece
         const reach = 1 / Math.abs(run.k) + HALF + 1.5, x = run.x + Math.sin(run.heading) * reach, z = run.z - Math.cos(run.heading) * reach
         if (!clear(x, z)) continue
-        this.put(way < 0 ? 'left' : 'right', x, z, -run.heading, 1.05)
+        this.put(way < 0 ? 'arrow-left' : 'arrow-right', x, z, -run.heading, 1.15)
         const tile = Math.floor(x / TILE) + ',' + Math.floor(z / TILE)
-        if (piece.name[1] === '1') { used.add(tile); this.put(this.theme === 'rally' ? 'hay' : 'tyres', x + Math.cos(run.heading) * way * -3.3, z + Math.sin(run.heading) * way * -3.3, -run.heading) }
+        if (piece.name[1] === '1') { used.add(tile); this.put(this.theme === 'rally' ? 'hay-bales' : 'tyre-stack', x + Math.cos(run.heading) * way * -3.3, z + Math.sin(run.heading) * way * -3.3, -run.heading) }
       }
     })
     for (const fork of path.forks) for (let s = 4; s < 40; s += 0.5) {
@@ -333,8 +328,8 @@ export class World {
   }
 
   /** No clouds: the menus have a sky of their own. */
-  clear() { if (this.clouds) this.clouds.visible = false }
-  update(time: number) { if (this.clouds) this.clouds.position.x = Math.sin(time * 0.02) * 8 }
+  clear() { this.clouds.visible = false }
+  update(time: number) { this.clouds.position.x = Math.sin(time * 0.02) * 8 }
 
   dispose() {
     this.group.removeFromParent()

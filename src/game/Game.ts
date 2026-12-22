@@ -9,7 +9,7 @@ import type { Theme } from '../track/Tracks'
 import { BOARD, World } from '../track/World'
 import { CAR } from './Car'
 import { Cameras } from './Cameras'
-import { CarModel, COLOURS } from './CarModel'
+import { CarModel, COLOURS, loadCar } from './CarModel'
 import { Chips } from './Chips'
 import { Garage } from './Garage'
 import type { Input } from './Input'
@@ -70,7 +70,7 @@ export class Game {
     document.addEventListener('visibilitychange', () => { this.last = 0 })
   }
   async load() {
-    this.models = await loadModels()
+    [this.models] = await Promise.all([loadModels(), loadCar()])
     this.renderer.setAnimationLoop(time => this.frame(time))
   }
 

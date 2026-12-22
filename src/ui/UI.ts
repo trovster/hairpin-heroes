@@ -45,7 +45,7 @@ export class UI {
     while (profile.open(this.track + 1)) this.track++
     this.hud = new Hud(input, () => game.cameras.cycle(), () => this.pause())
     this.builder = new Builder(profile, {
-      draw: (text, theme) => { if (this.view === 'builder' && !this.run) game.draft(text, theme) },
+      draw: (text, theme) => { if (this.view === 'builder' && !this.run) { game.draft(text, theme); this.backdrop(theme) } },
       drive: (text, theme, race) => this.start({ title: race ? 'My track' : 'Test drive', trial: !race, event: { layout: text, theme, mode: race ? profile.mode : 'expert', pace: 0.95, ...(race ? {} : { rivals: 0, laps: Infinity }) } }),
       toast: text => this.toast(text),
     })
@@ -92,6 +92,8 @@ export class UI {
     button('#apply', () => { profile.colour = this.colour; profile.save(); this.home() })
   }
   private home() { location.hash = 'menu' }
+  /** The picture behind the board. */
+  private backdrop(theme: Theme) { $('#pages').dataset.theme = theme }
 
   /** Show the screen named in the address. */
   private show() {
@@ -143,7 +145,7 @@ export class UI {
     const { layout, theme, pace, name } = TRACKS[track]
     all('#tracks button').forEach((b, i) => pressed(b, i === track % 4))
     $('#course').setAttribute('aria-label', name)
-    this.game.preview({ layout, theme, pace, mode: 'expert' }, this.profile.colour)
+    this.game.preview({ layout, theme, pace, mode: 'expert' }, this.profile.colour); this.backdrop(theme)
     this.details()
   }
   private details() {
@@ -173,7 +175,7 @@ export class UI {
     document.body.classList.add('racing')
     $<HTMLDialogElement>('#results').close(); $<HTMLDialogElement>('#paused').close()
     this.ghost = run.trial ? profile.ghost(this.ghostKey(run)) : null; this.tape = []
-    game.start(run.event, profile.colour, this.ghost?.path); game.resize()
+    game.start(run.event, profile.colour, this.ghost?.path); game.resize(); this.backdrop(run.event.theme)
     const race = game.race!, best = run.trial ? this.ghost?.lap : run.track === undefined ? 0 : profile.best(run.track, run.event.mode)?.lap
     this.hud.start(race, best ?? 0, race.racers.map((_, i) => game.colourOf(i, profile.colour)))
     game.input.clear(); game.input.enabled = true

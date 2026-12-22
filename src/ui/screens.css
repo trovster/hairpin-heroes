@@ -21,9 +21,15 @@
 .landscape {
   background: url('/assets/img/circuit-sky.webp') center bottom/100% 100% no-repeat;
 }
+#pages[data-theme='street'] .landscape {
+  background-image: url('/assets/img/street-sky.webp');
+}
+#pages[data-theme='rally'] .landscape {
+  background-image: url('/assets/img/rally-sky.webp');
+}
 .workshop {
   display: none;
-  background: #0a81bc;
+  background: url('/assets/img/garage-empty.webp') center/cover;
 }
 #pages[data-view='garage'] .workshop {
   display: block;

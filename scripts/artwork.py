@@ -54,7 +54,7 @@ raster('logo.svg', 1660, 800).save(UI / 'logo.webp', quality=92, alpha_quality=1
 print('logo.webp')
 
 # Large art for the game. Missing files are skipped.
-for name in ('key-art', 'garage', 'garage-empty', 'circuit-sky', 'street-sky', 'rally-sky'):
+for name in ('key-art', 'garage-empty', 'circuit-sky', 'street-sky', 'rally-sky'):
     src = BRAND / f'{name}.png'
     if not src.exists():
         print(f'{name}.png not in brand/, skipped')
