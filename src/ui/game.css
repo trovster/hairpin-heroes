@@ -17,7 +17,7 @@ dialog .ico {
 }
 
 /* One canvas for everything: in the menus it sits in the page, in the garage and on the track it fills the screen. */
-.racing .courseLayer:nth-child(n),
+.racing #pages .courseLayer:nth-child(n),
 #pages[data-view='garage'] .courseLayer:nth-child(n) {
   position: fixed;
   inset: 0;
@@ -600,6 +600,33 @@ kbd {
 }
 #toast:empty {
   display: none;
+}
+
+/* iOS home-screen app: page content the height of the screen (see main.ts) */
+.standalone {
+  overflow: hidden;
+}
+.standalone :is(.scene, #pages, #hud),
+.standalone dialog::backdrop {
+  height: var(--app-h, 100svh);
+}
+.standalone #hud,
+.standalone dialog::backdrop {
+  position: absolute;
+}
+/* The canvas is inside .frame, which is centred on the screen but can be smaller than it. */
+.standalone .racing #pages .courseLayer:nth-child(n),
+.standalone #pages[data-view='garage'] .courseLayer:nth-child(n) {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 100vw;
+  height: var(--app-h, 100svh);
+  translate: -50% -50%;
+}
+@media (max-aspect-ratio: 1/1) {
+  .standalone .frame {
+    height: 100%;
+  }
 }
 
 @media (max-aspect-ratio: 1/1) {
