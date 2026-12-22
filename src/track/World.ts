@@ -7,7 +7,7 @@ import { LINE, gridSlot, seeded } from '../game/Race'
 import type { KitName } from './Kit'
 import { FORWARD } from './Layout'
 import type { Placed } from './Layout'
-import { BRAND, LOOKS } from './Look'
+import { BRAND, LOOKS, WATER } from './Look'
 import type { Look } from './Look'
 import { Mesher, ring } from './Mesher'
 import type { Point } from './Mesher'
@@ -131,12 +131,18 @@ export class World {
     for (let i = 0; i < count; i++) {
       const f = frames[i], g = frames[i + 1], s = (i + 0.5) * step, strip = (from: number, to: number, hex: string, up = 0) =>
         m.quad(across(f, from, up), across(f, to, up), across(g, to, up), across(g, from, up), hex)
-      strip(-HALF + 0.34, HALF - 0.34, look.road)
+      const wet = f.feature === 'water', shore = wet && (frames[i - 1]?.feature !== 'water' || g.feature !== 'water')
+      const special = f.feature === 'bump' ? look.bump : shore ? WATER.foam : wet ? WATER.deep : undefined
+      strip(-HALF + 0.34, HALF - 0.34, special ?? look.road)
+      if (wet && !shore) for (const d of [[-2.7, 0.9], [-1.2, 2.1], [-2.1, 0.2]][i % 3]) {
+        const end = { ...f, x: f.x + (g.x - f.x) * 0.25, z: f.z + (g.z - f.z) * 0.25 }
+        m.quad(across(f, d, 0.012), across(f, d + 1.1, 0.012), across(end, d + 1.1, 0.012), across(end, d, 0.012), WATER.ripple)
+      }
       for (const side of [-1, 1]) {
-        const hex = this.shared(lane, s, across(f, side * (HALF - 0.17)), -0.2) ? look.road : look.shoulder
+        const hex = special ?? (this.shared(lane, s, across(f, side * (HALF - 0.17)), -0.2) ? look.road : look.shoulder)
         if (side < 0) strip(-HALF - 0.02, -HALF + 0.34, hex); else strip(HALF - 0.34, HALF + 0.02, hex)
       }
-      if (look.dash && Math.floor(i / 3) % 2 === 0 && !this.shared(lane, s, across(f, 0), 0.4)) strip(-0.07, 0.07, look.dash, 0.012)
+      if (look.dash && !special && Math.floor(i / 3) % 2 === 0 && !this.shared(lane, s, across(f, 0), 0.4)) strip(-0.07, 0.07, look.dash, 0.012)
       const raised = f.y > 0.02 || g.y > 0.02
       const under = (y: number) => (Math.min(f.piece.level, f.piece.level + PIECES[f.piece.name].rise) > 0 ? y - DECK : -0.06)
       ;[-1, 1].forEach((side, j) => {

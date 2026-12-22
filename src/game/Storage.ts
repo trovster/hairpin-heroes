@@ -8,6 +8,8 @@ export interface SavedTrack { name: string; theme: Theme; layout: string }
 /** The fastest time trial lap: where the car was, ten times a second, as [x, y, z, heading]. */
 export interface Ghost { lap: number; path: number[] }
 export const SLOTS = 6
+/** Easiest first. */
+export const MODE_KEYS: Mode[] = ['beginner', 'expert', 'pro']
 
 function read(key: string): unknown {
   try { return JSON.parse(localStorage.getItem(`${NS}:${key}`) ?? 'null') } catch { return null }
@@ -49,15 +51,16 @@ export class Profile {
   }
 
   best(track: number, mode: Mode) { return this.bests.get(`${track}:${mode}`) }
-  won(track: number) { return (['beginner', 'expert', 'pro'] as const).some(mode => this.best(track, mode)?.place === 1) }
-  /** The first track is always open. A win, in any mode, opens the next one: so winning track 4 opens Rally. */
-  open(track: number) { return track === 0 || (track < TRACKS.length && this.won(track - 1)) }
-  /** Record a finished race. Says whether it opened the next track. */
+  /** Won in this mode or a harder one. */
+  won(track: number, mode: Mode) { return MODE_KEYS.slice(MODE_KEYS.indexOf(mode)).some(m => this.best(track, m)?.place === 1) }
+  /** The first track is always open. A win opens the next one in the same mode and any easier one: so winning track 4 opens Rally. */
+  open(track: number, mode: Mode) { return track === 0 || (track < TRACKS.length && this.won(track - 1, mode)) }
+  /** Record a finished race. Says whether it opened the next track in that mode. */
   finish(track: number, mode: Mode, place: number, lap: number) {
-    const next = track + 1, was = this.open(next), old = this.best(track, mode)
+    const next = track + 1, was = this.open(next, mode), old = this.best(track, mode)
     this.bests.set(`${track}:${mode}`, { place: Math.min(old?.place ?? 6, place), lap: Math.min(old?.lap ?? Infinity, lap) })
     this.save()
-    return !was && this.open(next)
+    return !was && this.open(next, mode)
   }
 
   ghost(key: string): Ghost | null {

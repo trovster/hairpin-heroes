@@ -3,7 +3,7 @@ const solid = (d: string) => `<svg aria-hidden="true" class="ico" viewBox="0 0 4
 export const icons = {
   tick: line('M7 25L19 37L41 12'),
   lock: solid('M13 21V15A11 11 0 0 1 35 15V21H37A4 4 0 0 1 41 25V40A4 4 0 0 1 37 44H11A4 4 0 0 1 7 40V25A4 4 0 0 1 11 21ZM19 21H29V15A5 5 0 0 0 19 15ZM24 27A4 4 0 0 0 22 34.4V39H26V34.4A4 4 0 0 0 24 27Z'),
-  camera: solid('M16 10L19 6H29L32 10H39A5 5 0 0 1 44 15V36A5 5 0 0 1 39 41H9A5 5 0 0 1 4 36V15A5 5 0 0 1 9 10ZM24 16A9.500 9.500 0 1 0 24 35A9.500 9.500 0 1 0 24 16ZM24 21A4.500 4.500 0 1 1 24 30A4.500 4.500 0 1 1 24 21Z'),
+  camera: solid('M8 12H27A5 5 0 0 1 32 17V31A5 5 0 0 1 27 36H8A5 5 0 0 1 3 31V17A5 5 0 0 1 8 12ZM35 21L43 14.500Q46 12.500 46 16V32Q46 35.500 43 33.500L35 27Z'),
   pause: solid('M11 7H20V41H11ZM28 7H37V41H28Z'),
   sound: line('M32 17Q37 24 32 31M38 11Q47 24 38 37', '<path d="M5 18H13L25 8V40L13 30H5Z" fill="currentColor" stroke-width="2"/>'),
   muted: line('M33 18L44 30M44 18L33 30', '<path d="M5 18H13L25 8V40L13 30H5Z" fill="currentColor" stroke-width="2"/>'),

@@ -5,23 +5,25 @@ import { modules } from './harness.mjs'
 
 const store = new Map()
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) }
-const { server, result: [{ Profile, SLOTS }, { RACING, CITY }] } = await modules(['game/Storage', 'track/Kit'])
+const { server, result: [{ Profile, SLOTS, MODE_KEYS }, { RACING, CITY }] } = await modules(['game/Storage', 'track/Kit'])
 after(() => server.close())
 beforeEach(() => store.clear())
-const open = p => Array.from({ length: 12 }, (_, i) => p.open(i)).filter(Boolean).length
+const open = (p, mode = 'beginner') => Array.from({ length: 12 }, (_, i) => p.open(i, mode)).filter(Boolean).length
 
-test('a fresh profile has only the first track open', () => assert.equal(open(new Profile()), 1))
-test('a win in any mode opens the next track, and is still there after a reload', () => {
+test('a fresh profile has only the first track open', () => { for (const mode of MODE_KEYS) assert.equal(open(new Profile(), mode), 1) })
+test('a win opens the next track in the same mode and easier ones, and is still there after a reload', () => {
   const p = new Profile()
   assert.equal(p.finish(0, 'beginner', 2, 20), false); assert.equal(open(p), 1)
-  assert.equal(p.finish(0, 'expert', 1, 18), true); assert.equal(p.finish(0, 'pro', 1, 17), false)
+  assert.equal(p.finish(0, 'expert', 1, 18), true); assert.equal(p.finish(0, 'beginner', 1, 19), false)
+  assert.deepEqual(MODE_KEYS.map(mode => open(p, mode)), [2, 2, 1])
   p.finish(0, 'expert', 4, 16)
   const again = new Profile()
   assert.equal(open(again), 2); assert.deepEqual(again.best(0, 'expert'), { place: 1, lap: 16 })
+  assert.equal(again.finish(0, 'pro', 1, 17), true); assert.equal(open(again, 'pro'), 2)
 })
 test('winning track 4 opens Rally, winning track 8 opens Circuit, winning the last opens nothing', () => {
   const p = new Profile()
-  for (let i = 0; i < 12; i++) { assert.ok(p.open(i) && !p.open(i + 1)); assert.equal(p.finish(i, 'beginner', 1, 30), i < 11) }
+  for (let i = 0; i < 12; i++) { assert.ok(p.open(i, 'beginner') && !p.open(i + 1, 'beginner')); assert.equal(p.finish(i, 'beginner', 1, 30), i < 11) }
 })
 test('unreadable or wrong saved data starts a fresh profile', () => {
   for (const bad of ['{', 'null', '7', '[]', '"x"', '{"bests":[1],"colour":"red","tracks":{}}', '{"bests":{"0:beginner":{"place":0,"lap":-1},"x":1},"colour":99,"mode":"god","tracks":[{"name":1},null]}']) {

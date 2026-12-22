@@ -6,7 +6,7 @@
 
 A pocket-sized racing game with 12 hand-designed tracks, six racers per race and a track builder. It runs in the browser, on a computer, tablet or phone, and can be installed to play offline.
 
-- **Race** through three stages (Street, Rally and Circuit) of four tracks. Win a track to open the next. There are bridges, crossroads, a roundabout, jumps and forks.
+- **Race** through three stages (Street, Rally and Circuit) of four tracks. Win a track to open the next, in the same mode and any easier one. There are bridges, crossroads, a roundabout, jumps, water and forks.
 - **Beginner** has 2 laps, with help on the steering and brakes. **Expert** has 3 laps, faster rivals and a little steering help. **Pro Driver** has 3 laps at full pace, with less grip and no help.
 - **Time Trial** is you against the ghost of your best lap.
 - **Garage** has eight colours for your car.
@@ -53,7 +53,8 @@ To try a layout without adding it to the game, put it in the address:
 | `S` | Straight (`4S` is four of them; a number repeats any piece) |
 | `L1` `L2` `L3`, `R1` `R2` `R3` | Left and right bends: tight, medium, wide |
 | `U` `D` | Ramp up or down one level. A road one level up makes a bridge |
-| `B` | Bump |
+| `B` | Bump: cars jump off it |
+| `W` | Water: slows cars down a little |
 | `O` `OL` `OR` | Roundabout, leaving straight on, left or right |
 | `Y( … \| … )` | Fork: the left way, then the right way. Both must end in the same place |
 

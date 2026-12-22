@@ -28,7 +28,7 @@ export interface Layout {
 export const FORWARD: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]]
 const START: Pose = { x: 0, z: 0, h: 0, level: 0 }
 const MOST = 240 // pieces: far more than fit on the board, but a limit, because shared links are not to be trusted
-const TOKEN = /^(\d{0,2})(S|[LR][123]|U|D|B|O[LR]?)$/
+const TOKEN = /^(\d{0,2})(S|[LR][123]|U|D|B|W|O[LR]?)$/
 
 /** Read a track string, such as `2S R2 S U R1 3S R1 D S R2` or `S Y( 2S L1 | R1 S ) S`. Throws on a token it doesn't know. */
 export function parse(text: string): Item[] {

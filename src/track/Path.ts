@@ -1,9 +1,10 @@
 import { FORWARD } from './Layout'
 import type { Cell, Layout, Placed } from './Layout'
-import { HALF, LEVEL, PIECES, TILE } from './Pieces'
+import { HALF, LEVEL, PIECES, TILE, featureAt } from './Pieces'
+import type { Feature } from './Pieces'
 
 /** The road at one point. Heading is clockwise from north (-z); right of travel is (cos, sin) in (x, z). */
-export interface Frame { x: number; y: number; z: number; heading: number; curvature: number; slope: number; piece: Placed }
+export interface Frame { x: number; y: number; z: number; heading: number; curvature: number; slope: number; piece: Placed; feature?: Feature }
 interface Run { s: number; length: number; k: number; x: number; z: number; heading: number; piece: Placed; pieceS: number; pieceLength: number }
 
 export const DECK = 0.9 // thickness of a bridge deck (m)
@@ -37,7 +38,7 @@ export class Route {
     const run = this.runs[lo], { piece, pieceS, pieceLength } = run, { height } = PIECES[piece.name]
     const t = Math.max(0, Math.min(1, (s - pieceS) / pieceLength)), e = 0.002
     const slope = (height(Math.min(1, t + e)) - height(Math.max(0, t - e))) * LEVEL / ((Math.min(1, t + e) - Math.max(0, t - e)) * pieceLength)
-    return { ...along(run, s - run.s), y: (piece.level + height(t)) * LEVEL, curvature: run.k, slope, piece }
+    return { ...along(run, s - run.s), y: (piece.level + height(t)) * LEVEL, curvature: run.k, slope, piece, feature: featureAt(piece.name, t) }
   }
 }
 

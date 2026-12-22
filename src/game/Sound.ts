@@ -136,6 +136,9 @@ export class Sound {
     this.tone(110, 0, 0.18, loudness, 'sine', this.drive, 45)
   }
 
+  /** Into the water. `force` is 0..1. */
+  splash(force: number) { if (this.active) this.burst(2600, 0.4, 0.3 * force) }
+
   beep(go: boolean) { this.tone(go ? 1046 : 523, 0, go ? 0.55 : 0.18, 0.22, 'square') }
 
   lap() { this.tone(880, 0, 0.12, 0.25); this.tone(1319, 0.11, 0.3, 0.25) }

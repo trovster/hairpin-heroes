@@ -6,7 +6,7 @@ export const COLS = 14
 export const ROWS = 10
 export const TOP_LEVEL = 2
 
-export type PieceName = 'S' | 'L1' | 'L2' | 'L3' | 'R1' | 'R2' | 'R3' | 'U' | 'D' | 'B' | 'O' | 'OL' | 'OR'
+export type PieceName = 'S' | 'L1' | 'L2' | 'L3' | 'R1' | 'R2' | 'R3' | 'U' | 'D' | 'B' | 'W' | 'O' | 'OL' | 'OR'
 
 export interface Piece {
   label: string
@@ -65,8 +65,13 @@ export const PIECES: Record<PieceName, Piece> = {
     label: 'Bump', tiles: [[0, 0], [0, 1]], line: [[2, 0]], rise: 0,
     height: t => (t < 0.25 || t > 0.75 ? 0 : 0.07 * (1 - Math.cos((t - 0.25) * 4 * Math.PI))),
   },
+  W: { label: 'Water', tiles: [[0, 0], [0, 1]], line: [[2, 0]], rise: 0, height: flat },
   O: roundabout(2, 'Roundabout, straight on'), OL: roundabout(1, 'Roundabout, left'), OR: roundabout(3, 'Roundabout, right'),
 }
+
+/** What the middle half of a piece does to a car: a bump throws it up and water slows it down. */
+export type Feature = 'bump' | 'water'
+export const featureAt = (name: PieceName, t: number): Feature | undefined => (t < 0.25 || t > 0.75 ? undefined : name === 'B' ? 'bump' : name === 'W' ? 'water' : undefined)
 
 /** -1 left, 0 straight on, 1 right: the way a piece leaves its first tile. */
 export const turnOf = (name: PieceName) => (/^L/.test(name) ? -1 : /^R/.test(name) ? 1 : 0)

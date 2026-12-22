@@ -617,6 +617,7 @@
     bottom: max(4%, env(safe-area-inset-bottom));
     left: 6%;
     min-height: 96em;
+    max-width: calc(88% - 348em); /* long messages wrap beside the start button */
     padding: 8em 22em;
   }
   .stats span {
@@ -702,6 +703,9 @@
   }
   .swatch {
     height: 80em;
+  }
+  .stats {
+    max-width: calc(88% - 438em);
   }
   .stats span {
     font-size: 25em;

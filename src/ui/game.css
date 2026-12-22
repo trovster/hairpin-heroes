@@ -464,6 +464,10 @@ body:not(.touch) #tiltToggle {
   line-height: 2;
   color: #bad7ec;
 }
+.keys span {
+  display: inline-block; /* a key never wraps away from what it does */
+  margin: 0 0.35em;
+}
 .touch .keys {
   display: none;
 }
@@ -474,7 +478,6 @@ kbd {
   background: var(--ivory);
   border-radius: 0.35em;
   padding: 0.1em 0.5em;
-  margin-left: 0.7em;
 }
 #news {
   margin: 0.5em 0 0.8em;

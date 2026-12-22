@@ -1,7 +1,7 @@
 import { Box3, ConeGeometry, Mesh, MeshBasicMaterial, PCFShadowMap, Scene, Vector3, WebGLRenderer } from 'three'
 import type { DirectionalLight, Group, Texture } from 'three'
 import { layout as arrange, load as loadLayout, parse } from '../track/Layout'
-import { LOOKS } from '../track/Look'
+import { LOOKS, WATER } from '../track/Look'
 import { loadModels } from '../track/Models'
 import type { Models } from '../track/Models'
 import { Path } from '../track/Path'
@@ -47,6 +47,7 @@ export class Game {
   private cars: CarModel[] = []
   private skids?: SkidMarks
   private chips?: Chips
+  private spray?: Chips
   private garage?: Garage
   private marker = new Mesh(new ConeGeometry(1.5, 2.8, 4), new MeshBasicMaterial({ color: '#ffda15', depthTest: false, transparent: true }))
   private ghost?: CarModel
@@ -138,12 +139,12 @@ export class Game {
   }
 
   private clear() {
-    this.world?.dispose(); this.skids?.dispose(); this.chips?.dispose()
+    this.world?.dispose(); this.skids?.dispose(); this.chips?.dispose(); this.spray?.dispose()
     for (const car of this.cars) car.dispose()
     this.setGhost()
     this.lights?.removeFromParent(); (this.lights?.children[0] as DirectionalLight | undefined)?.dispose() // frees its shadow map
     this.sky?.dispose()
-    this.cars = []; this.world = this.skids = this.chips = this.lights = this.race = undefined
+    this.cars = []; this.world = this.skids = this.chips = this.spray = this.lights = this.race = undefined
     this.marker.visible = false; this.paused = false; this.spare = 0; this.stage = 0; this.laps = 0
   }
   private build(event: Event, colour: number, auto: boolean) {
@@ -161,6 +162,7 @@ export class Game {
     const look = LOOKS[event.theme]
     this.skids = new SkidMarks(this.scene, look.skid)
     this.chips = new Chips(this.scene, event.theme === 'rally' ? ['#e8a05c', '#c97a45', '#f7cf8a'] : ['#ffda15', '#ffe98a', '#f2b632'])
+    this.spray = new Chips(this.scene, [WATER.foam, WATER.ripple])
     this.scene.add(this.world.group, this.lights); this.scene.background = null
   }
   /** The colour of each racer, for the map and the results. */
@@ -193,7 +195,7 @@ export class Game {
     }
     const alpha = this.spare / DT
     race.racers.forEach(({ car }, i) => { this.cars[i].follow(car, alpha, dt); this.tyres(i, dt) })
-    this.skids!.flush(); this.chips!.update(dt)
+    this.skids!.flush(); this.chips!.update(dt); this.spray!.update(dt)
     if (!live) return
 
     const stage = race.countdown > 3 ? 0 : race.countdown > 0 ? 4 - Math.ceil(race.countdown) : 4
@@ -214,17 +216,18 @@ export class Game {
       if (race.player.finish) this.listener.finish(race); else this.listener.lap(race)
     }
     this.listener.frame(race, dt)
-    car.hit = car.landed = 0 // the hardest knock and landing since the last frame
+    car.hit = car.landed = car.splashed = 0 // the hardest knock, landing and splash since the last frame
   }
 
-  /** Marks and chips from the back wheels. */
+  /** Marks, chips and spray from the back wheels. */
   private tyres(index: number, dt: number) {
-    const { car } = this.race!.racers[index], { position, rotation } = this.cars[index].root, on = car.slide > 0.05 && !car.airborne
+    const { car } = this.race!.racers[index], { position, rotation } = this.cars[index].root, on = car.slide > 0.05 && !car.airborne && !car.wet
     const sin = -Math.sin(rotation.y), cos = Math.cos(rotation.y), normal = { x: -Math.sin(rotation.x) * sin, y: Math.cos(rotation.x), z: Math.sin(rotation.x) * cos }
     for (const side of [-1, 1]) {
       const back = CAR.halfLength * 0.55, out = 0.85 * CAR.size, x = position.x - sin * back + cos * side * out, z = position.z + cos * back + sin * side * out, y = position.y - Math.tan(rotation.x) * back
       this.skids!.mark(index * 2 + (side + 1) / 2, { x, y, z }, normal, on, 0.45 + 0.55 * car.slide)
       if (on && Math.random() < dt * 34 * car.slide) this.chips!.throw(x, y, z, car.velocity[0], car.velocity[1])
+      if (car.wet) for (let n = car.speed * dt * 2.5; n > Math.random(); n--) this.spray!.throw(x, y, z, car.velocity[0], car.velocity[1], 0.17)
     }
   }
 }

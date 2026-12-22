@@ -1,5 +1,6 @@
 import { Box3, MathUtils, PerspectiveCamera, Ray, Vector3 } from 'three'
 import type { Path } from '../track/Path'
+import { LEVEL } from '../track/Pieces'
 import { CAR } from './Car'
 import type { Car } from './Car'
 import type { CarModel } from './CarModel'
@@ -61,25 +62,29 @@ export class Cameras {
     const want = forward.clone().multiplyScalar(0.7).addScaledVector(into, 0.3).normalize()
     this.direction.lerp(want, ease(6.5)).normalize()
     const back = 7.1 + pace * 1.1 + narrow * 2, target = position.clone().addScaledVector(this.direction, -back)
-    target.y = position.y + 3.5 + pace * 0.3 + narrow
+    // Stay level over a bump or a hop, so that you see the car jump.
+    const road = path.at(car.lane, car.s), base = road.feature === 'bump' ? road.piece.level * LEVEL : car.airborne ? road.y : position.y
+    // Going downhill the road behind is higher than the car, so rise with it.
+    target.y = base + 3.5 + pace * 0.3 + narrow + Math.max(0, path.ahead(car.lane, car.s, -back).y - base) * 0.5
     // Shorten the boom rather than pass through a building.
     const head = position.clone().setY(position.y + 1.4), ray = new Ray(head, target.clone().sub(head).normalize()), hit = new Vector3(), reach = head.distanceTo(target)
     let room = reach
     for (const box of blockers) if (ray.intersectBox(box, hit)) room = Math.min(room, head.distanceTo(hit) - 0.5)
     if (room < reach) target.copy(head).addScaledVector(ray.direction, Math.max(2.2, room))
-    // Under a bridge, stay below the deck: check the camera's own spot and the way to it.
-    let roof = Infinity
-    for (const t of [0, 0.35, 0.7, 1]) roof = Math.min(roof, path.ceiling(lerp(position.x, target.x, t), position.y + 0.3, lerp(position.z, target.z, t)))
-    const low = roof - 0.45
+    // Duck for a bridge, easing down before it and up after it. Only decks over the car's own road count, not one it has just driven off.
+    let low = Infinity
+    for (let i = -18; i <= 7; i++) {
+      const along = i - car.s % 1, f = path.ahead(car.lane, car.s, along, () => car.d >= 0), gap = Math.abs(along + back - 2) - 4 // metres from the camera
+      low = Math.min(low, path.ceiling(f.x, f.y + 0.3, f.z) - 0.45 + Math.max(0, gap) * 0.2)
+    }
     if (target.y > low) target.y = Math.max(position.y + 1, low)
     if (this.snap) c.position.copy(target)
     else {
       c.position.addScaledVector(new Vector3(car.velocity[0], 0, car.velocity[1]), dt)
       c.position.lerp(target, ease(9))
-      if (c.position.y > low) c.position.y = Math.max(position.y + 1, low)
     }
     this.rattle(dt, 0.12)
-    c.lookAt(position.clone().addScaledVector(this.direction, 4.5 + pace * 2).setY(position.y + 0.7))
+    c.lookAt(position.clone().addScaledVector(this.direction, 4.5 + pace * 2).setY(base + 0.7))
     c.fov = lerp(c.fov, clamp(54 + pace * 8 + narrow * 12, 40, 80), ease(4)); c.updateProjectionMatrix()
     this.snap = false
   }

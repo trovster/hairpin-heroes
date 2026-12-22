@@ -43,6 +43,8 @@ for (const [i, { name, layout: text }] of TRACKS.entries()) test(`${name} is a v
 test('the features the plan asks for are there', () => {
   const plans = paths.map(p => p.layout), top = p => Math.max(...p.cells.map(c => c.hi))
   assert.ok(TRACKS[1].layout.includes('O'))
+  assert.deepEqual(TRACKS.flatMap((t, i) => (t.layout.includes('W') ? i + 1 : [])), [6, 7])
+  assert.ok(plans.every(p => p.pieces.flat().every(q => q.name !== 'W' || !q.level)), 'water only on the ground')
   assert.deepEqual([3, 6, 7, 8, 11].map(i => plans[i].branches.length), [1, 1, 1, 1, 2])
   assert.deepEqual([3, 7, 11].map(i => plans[i].crossings.length), [1, 1, 1])
   assert.deepEqual([2, 5, 10, 11].map(i => top(plans[i])), [1, 2, 2, 2])

@@ -18,11 +18,13 @@ export const CAR = {
   halfLength: 2.05 * SIZE,
   gravity: 24, // heavier than real, so that toy-sized hops are short
   hop: 3.6, // fastest upward speed leaving a crest (m/s)
+  jump: 4.6, // the same, off a bump
 }
 /** How fast the direction of travel catches up with the nose (per second), and the share of top speed. */
 export const SURFACE: Record<Theme, { grip: number; pace: number }> = {
   street: { grip: 9, pace: 0.95 }, rally: { grip: 5.4, pace: 0.93 }, circuit: { grip: 10.5, pace: 1 },
 }
+const WATER_DRAG = 0.8 // share of speed lost per second in water
 const TURN_DRAG = 0.32 // share of speed lost per radian turned
 const STRAIGHTEN = 2.5 // how fast the car lines up with the road when you let go of the steering
 const SLIDE = 0.25 // angle between nose and travel that starts leaving marks (rad): a tight corner on the limit does, a wide one does not
@@ -65,6 +67,9 @@ export class Car {
   /** Hardest knock and landing since the game last read them (m/s). */
   hit = 0
   landed = 0
+  /** In water now, and the speed it was last entered at since the game last read it (m/s). */
+  wet = false
+  splashed = 0
   private vy = 0
   readonly path: Path
   readonly theme: Theme
@@ -77,7 +82,7 @@ export class Car {
   get speed() { return Math.abs(this.v) }
 
   reset(lane: number, s: number, d = 0) {
-    Object.assign(this, { lane, s, d, phi: 0, psi: 0, v: 0, steer: 0, airborne: false, slide: 0, vy: 0, hit: 0, landed: 0 })
+    Object.assign(this, { lane, s, d, phi: 0, psi: 0, v: 0, steer: 0, airborne: false, slide: 0, vy: 0, hit: 0, landed: 0, wet: false, splashed: 0 })
     this.place()
   }
 
@@ -99,6 +104,10 @@ export class Car {
       if (hand) this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), 9 * dt)
     }
     if (this.v > top) this.v = Math.max(top, this.v - 10 * dt)
+    const wet = road.feature === 'water' && !this.airborne
+    if (wet && !this.wet) this.splashed = this.speed
+    this.wet = wet
+    if (wet) this.v -= this.v * WATER_DRAG * dt
 
     // Steering, weaker off the ground. The handbrake swings the tail out: more turn, much less grip.
     const most = turnRate(this.v) * (this.airborne ? 0.25 : hand ? 1.45 : 1), way = this.v < 0 ? -1 : 1
@@ -158,11 +167,12 @@ export class Car {
 
   /** Crests and bumps throw the car up a little. This changes its height, never its line. */
   private fly(dt: number, ds: number) {
-    const ground = this.path.at(this.lane, this.s), climb = dt ? (ground.slope * ds) / dt : 0
+    const ground = this.path.at(this.lane, this.s), climb = dt ? (ground.slope * ds) / dt : 0, bump = ground.feature === 'bump'
     if (!this.airborne) {
-      this.vy = Math.min(this.vy, CAR.hop) - CAR.gravity * dt
+      this.vy = Math.min(this.vy, bump ? CAR.jump : CAR.hop) - CAR.gravity * dt
       const free = this.y + this.vy * dt
-      if (free > ground.y + 0.004 && this.speed > 9) { this.airborne = true; this.y = free; return }
+      // A bump always throws the car; elsewhere it takes a sharp crest, so cars stay down over the top of a ramp.
+      if (free > ground.y + (bump ? 0 : 0.004) && this.speed > 9) { this.airborne = true; this.y = free; return }
       this.y = ground.y; this.vy = climb
       return
     }

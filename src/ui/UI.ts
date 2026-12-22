@@ -6,6 +6,7 @@ import type { Event, Game } from '../game/Game'
 import { MODES } from '../game/Race'
 import type { Mode, Race } from '../game/Race'
 import { Sound } from '../game/Sound'
+import { MODE_KEYS } from '../game/Storage'
 import type { Ghost, Profile } from '../game/Storage'
 import type { Input } from '../game/Input'
 import { CAR } from '../game/Car'
@@ -16,7 +17,6 @@ import { icon, medal } from './icons'
 const all = <T extends HTMLElement = HTMLButtonElement>(selector: string) => [...document.querySelectorAll<T>(selector)]
 const VIEWS: Record<string, string> = { RA: 'race', GA: 'garage', TB: 'builder' }
 const TITLES: Record<string, string> = { race: 'Race', garage: 'Garage', builder: 'Track Builder' }
-const MODE_KEYS: Mode[] = ['beginner', 'expert', 'pro']
 const RIVALS = ['Dash', 'Pip', 'Zippy', 'Rocco', 'Luna']
 const pressed = (el: Element, on: boolean) => el.setAttribute('aria-pressed', String(on))
 
@@ -42,7 +42,7 @@ export class UI {
   constructor(game: Game, input: Input, profile: Profile) {
     this.game = game; this.profile = profile; this.colour = profile.colour
     // Carry on from the newest track that is open.
-    while (profile.open(this.track + 1)) this.track++
+    while (profile.open(this.track + 1, profile.mode)) this.track++
     this.hud = new Hud(input, () => game.cameras.cycle(), () => this.pause())
     this.builder = new Builder(profile, {
       draw: (text, theme) => { if (this.view === 'builder' && !this.run) { game.draft(text, theme); this.backdrop(theme) } },
@@ -80,7 +80,7 @@ export class UI {
       const now = this.trial ? 3 : MODE_KEYS.indexOf(profile.mode), next = (now + Number(b.dataset.dir) + 4) % 4
       this.trial = next === 3
       if (!this.trial) { profile.mode = MODE_KEYS[next]; profile.save() }
-      this.details()
+      this.list(Math.floor(this.track / 4)); this.details() // each mode has its own locks
     }
     button('#start', () => this.enter(this.track))
     COLOURS.forEach(([name, hex], i) => {
@@ -125,39 +125,47 @@ export class UI {
     this.game.showGarage(i)
   }
 
-  private stage(i: number, chosen?: number) {
-    const { profile } = this, first = i * 4
-    all('#race .themes button').forEach((b, j) => { pressed(b, i === j); b.innerHTML = `<b>${THEMES[j]}</b>${profile.open(j * 4) ? '' : icon('lock')}`; b.title = profile.open(j * 4) ? '' : `Win ${TRACKS[j * 4 - 1].name} to open` })
+  /** The mode whose wins count. A time trial needs a win in any mode, which is what beginner takes. */
+  private get level(): Mode { return this.trial ? 'beginner' : this.profile.mode }
+  /** What opens a locked track. */
+  private need(track: number) { return `Win track ${track}${this.trial ? '' : ` in ${this.level} mode`}` }
+  private list(i: number) {
+    const { profile, level } = this, first = i * 4
+    all('#race .themes button').forEach((b, j) => { pressed(b, i === j); b.innerHTML = `<b>${THEMES[j]}</b>${profile.open(j * 4, level) ? '' : icon('lock')}`; b.title = profile.open(j * 4, level) ? '' : this.need(j * 4) + ' to open' })
     $('#tracks').replaceChildren(...TRACKS.slice(first, first + 4).map(({ name }, j) => {
-      const b = document.createElement('button'), track = first + j, open = profile.open(track)
+      const b = document.createElement('button'), track = first + j, open = profile.open(track, level)
       b.className = 'tile' + (open ? '' : ' locked')
       b.innerHTML = `<span class="number">${String(track + 1).padStart(2, '0')}</span><b>${name}</b><span class="awards">${open ? MODE_KEYS.map(m => medal(profile.best(track, m)?.place)).join('') : icon('lock')}</span>`
       b.setAttribute('aria-label', name + (open ? MODE_KEYS.map(m => { const best = profile.best(track, m); return best ? `. ${MODES[m].label}: ${ordinal(best.place)}, best lap ${clock(best.lap)}` : '' }).join('') : '. Locked'))
       b.onclick = () => this.select(track)
       return b
     }))
+  }
+  private stage(i: number, chosen?: number) {
+    const { profile, level } = this, first = i * 4
+    this.list(i)
     // Land on the first track of the stage still to be won.
-    const open = [0, 1, 2, 3].map(j => first + j).filter(t => profile.open(t))
-    this.select(chosen ?? open.find(t => !profile.won(t)) ?? open[0] ?? first)
+    const open = [0, 1, 2, 3].map(j => first + j).filter(t => profile.open(t, level))
+    this.select(chosen ?? open.find(t => !profile.won(t, level)) ?? open[0] ?? first)
   }
   private select(track: number) {
     this.track = track
     const { layout, theme, pace, name } = TRACKS[track]
-    all('#tracks button').forEach((b, i) => pressed(b, i === track % 4))
     $('#course').setAttribute('aria-label', name)
     this.game.preview({ layout, theme, pace, mode: 'expert' }, this.profile.colour); this.backdrop(theme)
     this.details()
   }
   private details() {
-    const { profile, track, trial } = this, { mode } = profile, open = profile.open(track), best = profile.best(track, mode), ghost = trial ? profile.ghost('' + track) : null
+    const { profile, track, trial } = this, { mode } = profile, open = profile.open(track, this.level), best = profile.best(track, mode), ghost = trial ? profile.ghost('' + track) : null
+    all('#tracks button').forEach((b, i) => pressed(b, i === track % 4))
     $('#level').textContent = trial ? 'Time Trial' : MODES[mode].label
     $('#laps').textContent = open ? (trial ? 'Any laps' : MODES[mode].laps + ' laps') : 'Locked'
-    $('#field').textContent = open ? (trial ? 'You and your ghost' : '6 racers') : `Win ${TRACKS[track - 1].name}`
+    $('#field').textContent = open ? (trial ? 'You and your ghost' : '6 racers') : this.need(track)
     const record = trial ? ghost && `Ghost ${clock(ghost.lap)}` : best && `${medal(best.place) + ordinal(best.place)} &nbsp;Best lap ${clock(best.lap)}`
     $('#record').innerHTML = open && record ? record : ''
     $('#record').previousElementSibling!.toggleAttribute('hidden', !(open && record))
     $<HTMLButtonElement>('#start').disabled = !open
-    $('#start').title = open ? '' : `Win ${TRACKS[track - 1].name} to open this track`
+    $('#start').title = open ? '' : this.need(track) + ' to open this track'
   }
 
   // ---- Racing ------------------------------------------------------------
@@ -209,9 +217,11 @@ export class UI {
     const { car } = race.player, { run, sound } = this
     if (this.game.input.consume('pause')) this.pause()
     if (this.game.input.consume('mute')) this.mute()
+    $('#map').hidden = this.game.cameras.view === 'overview' // the whole track is already on screen
     this.hud.frame(race)
     sound?.update({ speed: car.speed, top: CAR.top, slide: car.slide, airborne: car.airborne, dirt: race.theme === 'rally' }, this.game.input.throttle)
     if (car.hit > 1.2) sound?.hit(Math.min(1, car.hit / 12))
+    if (car.splashed > 3) sound?.splash(Math.min(1, car.splashed / 20))
     if (car.landed > 1.5) sound?.land(Math.min(1, car.landed / 8))
     if (!run?.trial || race.countdown > 0 || !dt) return
     // Ten times a second, for the ghost.
@@ -235,10 +245,10 @@ export class UI {
     const old = run.track === undefined ? undefined : profile.best(run.track, race.mode)
     const opened = run.track !== undefined && profile.finish(run.track, race.mode, place, race.best), next = run.track === undefined ? -1 : run.track + 1
     this.sound?.finish(place); this.hud.call(place === 1 ? 'You win!' : 'Finish!', 'go')
-    const news = [opened && `${TRACKS[next].name} is open${next % 4 ? '' : `. Welcome to the ${THEMES[next / 4]} stage`}!`, place === 1 && run.track === 11 && 'That’s the Hairpin Prix. You’re a Hairpin Hero!', old && race.best < old.lap && 'New best lap!'].filter(Boolean)
+    const news = [opened && `${TRACKS[next].name} is open in ${race.mode} mode${next % 4 ? '' : `. Welcome to the ${THEMES[next / 4]} stage`}!`, place === 1 && run.track === 11 && 'That’s the Hairpin Prix. You’re a Hairpin Hero!', old && race.best < old.lap && 'New best lap!'].filter(Boolean)
     $('#resultsTitle').innerHTML = `${medal(place)}${ordinal(place)} place`
     $('#news').textContent = news.join(' ') || (place === 1 ? 'A clean sweep.' : run.track === undefined ? 'So close.' : `Win to open the next track.`)
-    const forward = next >= 0 && profile.open(next)
+    const forward = next >= 0 && profile.open(next, race.mode)
     $('#next').hidden = !forward; $('#again').classList.toggle('go', !forward); $('#leave b')!.textContent = run.track === undefined ? 'Edit track' : 'Menu'
     this.table(race)
     const mine = this.run

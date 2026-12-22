@@ -33,6 +33,16 @@ test('one car goes under the bridge while another goes over it', () => {
   assert.deepEqual(seen.map(f => Math.round(f.y)).sort(), [0, LEVEL])
   for (const { s, y } of seen) { const car = new Car(p, 'street'); car.reset(0, s - 1, 0); car.v = 4; go(car, 0.5, {}, c => assert.ok(Math.abs(c.y - y) < 0.6, `${c.y} not ${y}`)) }
 })
+test('a bump throws the car up a little, and water slows it down a little', () => {
+  const p = path(6), piece = name => p.routes[0].runs.findLast(r => r.piece.name === name).s, run = (name, each) => { const car = new Car(p, 'rally'); car.reset(0, piece(name), 0); car.v = 19; go(car, 0.8, { throttle: 1 }, each); return car }
+  let high = 0
+  const bumped = run('B', c => { high = Math.max(high, c.y - p.at(0, c.s).y) })
+  assert.ok(high > 0.2 && high < 1, `${high} m off the road`); assert.ok(!bumped.airborne && bumped.landed > 1.5)
+  let wet = 0
+  const slowed = run('W', c => { wet += c.wet })
+  assert.ok(wet > 20 && slowed.splashed > 15 && !slowed.wet)
+  assert.ok(slowed.v < bumped.v - 2 && slowed.v > 15, `${slowed.v} m/s after water, ${bumped.v} without`)
+})
 test('at a fork the side of the road picks the route', () => {
   const p = path(3), [fork] = p.forks
   for (const [d, lane] of [[-1.5, 0], [1.5, fork.lane]]) {
