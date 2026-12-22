@@ -1,6 +1,7 @@
 import { Group, Mesh, MeshPhongMaterial, Vector3 } from 'three'
 import type { BufferGeometry, Object3D } from 'three'
 import { bake, load } from '../track/Models'
+import { CAR } from './Car'
 import type { Car } from './Car'
 
 export const COLOURS: [name: string, hex: string][] = [
@@ -39,7 +40,7 @@ export class CarModel {
   private last = { x: 0, y: 0, z: 0, heading: 0 }
 
   constructor(hex: string) {
-    this.colour(hex)
+    this.colour(hex); this.root.scale.setScalar(CAR.size)
     this.helmet.position.copy(seat); this.body.add(this.shell, this.helmet); this.root.add(this.body)
     for (const { hub, shape } of wheels) {
       const pivot = new Group(), spin = new Mesh(shape, painted)
@@ -70,7 +71,7 @@ export class CarModel {
     root.rotation.set(this.pitch, -(last.heading + turn * alpha), 0, 'YXZ')
     body.rotation.set(car.braking && car.speed > 3 ? -0.025 : 0, 0, this.roll)
     for (const { pivot, spin, radius, front } of this.wheels) {
-      spin.rotation.x -= (car.v / radius) * dt
+      spin.rotation.x -= (car.v / (radius * CAR.size)) * dt
       if (front) pivot.rotation.y = -car.steer * 0.42
     }
   }

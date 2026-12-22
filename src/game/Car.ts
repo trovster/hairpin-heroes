@@ -5,14 +5,17 @@ import { HALF } from '../track/Pieces'
 export interface Controls { steer: number; throttle: number; brake: number; handbrake: number }
 export interface Assist { /** share of each bend steered for you, 0..1 */ steer: number; brake: boolean; /** tyre grip, 1 = normal */ grip: number }
 
+/** Size of a race car against its model, which is 2.2 x 4.2 m. The road is 6.6 m wide. Everything that depends on the car's size follows this. */
+const SIZE = 0.55
 export const CAR = {
+  size: SIZE,
   top: 30, // m/s
   accel: 13, // m/s²
   brake: 30,
   reverse: 6,
   steer: 3.2, // fastest turn (rad/s)
-  halfWidth: 1.05, // m
-  halfLength: 2.05,
+  halfWidth: 1.05 * SIZE, // m
+  halfLength: 2.05 * SIZE,
   gravity: 24, // heavier than real, so that toy-sized hops are short
   hop: 3.6, // fastest upward speed leaving a crest (m/s)
 }

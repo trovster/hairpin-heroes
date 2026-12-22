@@ -365,7 +365,7 @@
   stroke-linejoin: round;
   color: var(--sun);
 }
-.stats i {
+.stats > i {
   width: 3em;
   height: 24em;
   background: #3c537a;
@@ -621,13 +621,16 @@
     gap: 3em;
     bottom: max(4%, env(safe-area-inset-bottom));
     left: 6%;
-    height: 96em;
-    padding: 4em 22em;
+    min-height: 96em;
+    padding: 8em 22em;
   }
   .stats span {
     font-size: 22em;
   }
-  .stats i {
+  .stats #record {
+    font-size: 18em;
+  }
+  .stats > i {
     display: none;
   }
   #status {

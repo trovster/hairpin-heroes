@@ -16,7 +16,7 @@ export const RACERS = 6
  * What a rival's 100% means, as a share of the fastest that the car can be driven.
  * ponytail: set with a simulated key-tapping player, not a person. Raise it if Pro Driver is too easy, lower it if it can't be won.
  */
-const FULL = 0.62
+const FULL = 0.68
 export const LINE = 13.6 // the start line, from the back of the grid (m)
 const COUNTDOWN = 3.6
 const idle: Controls = { steer: 0, throttle: 0, brake: 0, handbrake: 0 }
@@ -113,7 +113,7 @@ export class Race {
   }
   private touching(other: Car, lane: number, s: number, d: number) {
     const f = this.path.at(lane, s), x = f.x + Math.cos(f.heading) * d, z = f.z + Math.sin(f.heading) * d
-    return Math.hypot(other.x - x, other.z - z) < 3 && Math.abs(other.y - f.y) < 1
+    return Math.hypot(other.x - x, other.z - z) < 1.5 * CAR.halfLength && Math.abs(other.y - f.y) < 1
   }
 
   step(dt: number, input: Controls = idle) {
@@ -158,9 +158,10 @@ export class Race {
   private collide() {
     for (let i = 0; i < this.racers.length; i++) for (let j = 0; j < i; j++) {
       const a = this.racers[i].car, b = this.racers[j].car
-      if (Math.abs(a.y - b.y) > 1 || Math.hypot(a.x - b.x, a.z - b.z) > 4.6) continue
+      if (Math.abs(a.y - b.y) > 1 || Math.hypot(a.x - b.x, a.z - b.z) > 2 * CAR.halfLength + 0.5) continue
       let best = 0, nx = 0, nz = 0
-      for (const p of [-1, 1]) for (const q of [-1, 1]) {
+      const end = CAR.halfLength - CAR.halfWidth
+      for (const p of [-end, end]) for (const q of [-end, end]) {
         const dx = a.x + Math.sin(a.heading) * p - b.x - Math.sin(b.heading) * q, dz = a.z - Math.cos(a.heading) * p - b.z + Math.cos(b.heading) * q
         const gap = Math.hypot(dx, dz), overlap = 2 * CAR.halfWidth - gap
         if (overlap > best) { best = overlap; nx = dx / (gap || 1); nz = dz / (gap || 1) }
@@ -176,6 +177,7 @@ export class Race {
 }
 
 /** Three rows of two, staggered, behind the line. Slot 0 is pole. */
+const ROW = 2 * CAR.halfLength + 0.8
 export function gridSlot(slot: number) {
-  return { s: LINE - 2.6 - Math.floor(slot / 2) * 4.7 - (slot % 2) * 0.9, d: (slot % 2 ? 1 : -1) * HALF * 0.46 }
+  return { s: LINE - CAR.halfLength - 0.6 - Math.floor(slot / 2) * ROW - (slot % 2) * ROW * 0.3, d: (slot % 2 ? 1 : -1) * HALF * 0.46 }
 }

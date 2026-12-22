@@ -3,7 +3,7 @@ import type { Object3D } from 'three'
 
 export const SKID = {
   quads: 3000, // ring buffer size: the oldest marks are overwritten
-  halfWidth: 0.17, // half the width of a tyre mark (m)
+  halfWidth: 0.12, // half the width of a tyre mark (m)
   step: 0.3, // minimum distance between samples (m)
   lift: 0.03, // height above the ground along its normal (m)
 }

@@ -3,6 +3,7 @@ import { HALF } from '../track/Pieces'
 import { CAR, cornerSpeed } from './Car'
 import type { Car, Controls } from './Car'
 
+const WIDE = 2 * CAR.halfWidth, LONG = 2 * CAR.halfLength // a whole car (m)
 const STEP = 2 // spacing of the speed profile (m)
 const SLOWING = 19 // braking the rivals plan for (m/s²)
 /** How the rivals drive, found by a parameter search over all the tracks (fastest laps with few knocks). */
@@ -104,15 +105,15 @@ export class Driver {
       const gap = car.lane ? other.s - car.s : ((other.s - car.s) % path.length + path.length) % path.length
       if (gap <= 0 || gap > 13 || other.v > car.v + 1.5) continue
       const side = other.d > 0.3 ? -1 : other.d < -0.3 ? 1 : car.d >= other.d ? 1 : -1
-      if (Math.abs(other.d - (line + want)) < 2.3) want = clamp(other.d + side * 2.5, -edge(), edge()) - line
-      if (gap < 5.2 && Math.abs(other.d - car.d) < 1.9) limit = Math.min(limit, Math.max(5, other.v * 0.96))
+      if (Math.abs(other.d - (line + want)) < WIDE + 0.2) want = clamp(other.d + side * (WIDE + 0.4), -edge(), edge()) - line
+      if (gap < LONG + 1.1 && Math.abs(other.d - car.d) < WIDE - 0.2) limit = Math.min(limit, Math.max(5, other.v * 0.96))
     }
     this.aside += clamp(want - this.aside, -7 * dt, 7 * dt)
     let target = clamp(line + this.aside, -edge(), edge())
     // Leave room for a car alongside.
     for (const other of others) {
-      if (other === car || other.lane !== car.lane || Math.abs(other.s - car.s) > 4.8) continue
-      target = other.d > car.d ? Math.min(target, other.d - 2.35) : Math.max(target, other.d + 2.35)
+      if (other === car || other.lane !== car.lane || Math.abs(other.s - car.s) > LONG + 0.7) continue
+      target = other.d > car.d ? Math.min(target, other.d - WIDE - 0.25) : Math.max(target, other.d + WIDE + 0.25)
     }
     target = clamp(target, CAR.halfWidth - HALF, HALF - CAR.halfWidth)
 

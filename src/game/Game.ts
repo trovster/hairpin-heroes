@@ -222,7 +222,7 @@ export class Game {
     const { car } = this.race!.racers[index], { position, rotation } = this.cars[index].root, on = car.slide > 0.05 && !car.airborne
     const sin = -Math.sin(rotation.y), cos = Math.cos(rotation.y), normal = { x: -Math.sin(rotation.x) * sin, y: Math.cos(rotation.x), z: Math.sin(rotation.x) * cos }
     for (const side of [-1, 1]) {
-      const back = CAR.halfLength * 0.55, x = position.x - sin * back + cos * side * 0.82, z = position.z + cos * back + sin * side * 0.82, y = position.y - Math.tan(rotation.x) * back
+      const back = CAR.halfLength * 0.55, out = 0.85 * CAR.size, x = position.x - sin * back + cos * side * out, z = position.z + cos * back + sin * side * out, y = position.y - Math.tan(rotation.x) * back
       this.skids!.mark(index * 2 + (side + 1) / 2, { x, y, z }, normal, on, 0.45 + 0.55 * car.slide)
       if (on && Math.random() < dt * 34 * car.slide) this.chips!.throw(x, y, z, car.velocity[0], car.velocity[1])
     }

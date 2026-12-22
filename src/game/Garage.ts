@@ -10,7 +10,7 @@ export class Garage {
   private table = new Group()
 
   constructor(hex: string) {
-    this.car = new CarModel(hex)
+    this.car = new CarModel(hex); this.car.root.scale.setScalar(1)
     this.table.add(this.car.root); this.table.rotation.y = 2.55
     void load('brand/podium').then(podium => {
       podium.scale.set(0.74, 1, 0.74)

@@ -17,4 +17,6 @@ const LIST: [name: string, layout: string][] = [
   ['The Corkscrew', 'S R2 2S U R2 2S R2 S R2 U R2 S R2 2S L2 S L2 2D S L2 3S L1 R1 6S L2 4S L2 L1'],
   ['Grand Hairpin Prix', '5S R1 2S Y( 4S R2 S | R2 L1 3S R1 ) R2 2U 3S 2D R1 2S R1 6S R1 3S L2 Y( 3S 2R2 2S | R1 L1 R1 S R1 ) 3S R2'],
 ]
-export const TRACKS: TrackInfo[] = LIST.map(([name, layout], i) => ({ name, layout, theme: THEMES[Math.floor(i / 4)], pace: 0.9 + 0.1 * i / 11 }))
+/** Rivals lose less on some tracks than a player does, so they are held back there. */
+const EASE: Record<string, number> = { 'Forest Fork': 0.9 }
+export const TRACKS: TrackInfo[] = LIST.map(([name, layout], i) => ({ name, layout, theme: THEMES[Math.floor(i / 4)], pace: (0.9 + 0.1 * i / 11) * (EASE[name] ?? 1) }))

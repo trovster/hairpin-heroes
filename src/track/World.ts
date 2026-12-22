@@ -2,6 +2,7 @@ import {
   Box3, BufferGeometry, CanvasTexture, DirectionalLight, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   Quaternion, SphereGeometry, SRGBColorSpace, Vector3,
 } from 'three'
+import { CAR } from '../game/Car'
 import { LINE, gridSlot, seeded } from '../game/Race'
 import type { KitName } from './Kit'
 import { FORWARD } from './Layout'
@@ -222,8 +223,8 @@ export class World {
     const n = 10, size = (2 * HALF) / n
     for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const d = -HALF + i * size, s = (j - 1.5) * size; m.quad(at(d, s), at(d + size, s), at(d + size, s + size), at(d, s + size), (i + j) % 2 ? '#fefbf0' : '#111e34') }
     for (let i = 0; i < 6; i++) {
-      const slot = gridSlot(i), s = slot.s - LINE + 2.3, mark = (d: number, w: number, from: number, to: number) => m.quad(at(slot.d + d - w / 2, from), at(slot.d + d + w / 2, from), at(slot.d + d + w / 2, to), at(slot.d + d - w / 2, to), '#fff8e3')
-      mark(0, 2.5, s, s + 0.14); mark(-1.18, 0.14, s - 1.1, s); mark(1.18, 0.14, s - 1.1, s)
+      const slot = gridSlot(i), s = slot.s - LINE + CAR.halfLength + 0.25, wide = CAR.halfWidth + 0.18, mark = (d: number, w: number, from: number, to: number) => m.quad(at(slot.d + d - w / 2, from), at(slot.d + d + w / 2, from), at(slot.d + d + w / 2, to), at(slot.d + d - w / 2, to), '#fff8e3')
+      mark(0, 2 * wide + 0.12, s, s + 0.12); mark(-wide, 0.12, s - 0.8, s); mark(wide, 0.12, s - 0.8, s)
     }
     const z = f.z - 1.6
     this.put('gantry', f.x, z)

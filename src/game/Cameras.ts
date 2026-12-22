@@ -1,5 +1,6 @@
 import { Box3, MathUtils, PerspectiveCamera, Ray, Vector3 } from 'three'
 import type { Path } from '../track/Path'
+import { CAR } from './Car'
 import type { Car } from './Car'
 import type { CarModel } from './CarModel'
 
@@ -47,7 +48,7 @@ export class Cameras {
     if (this.view === 'inside') {
       // The driver's eyes: over the nose, with the front wheels either side.
       const up = new Vector3(0, 1, 0).applyEuler(rotation), nose = new Vector3(0, 0, -1).applyEuler(rotation)
-      c.position.copy(position).addScaledVector(up, 1.36).addScaledVector(nose, -0.3)
+      c.position.copy(position).addScaledVector(up, 1.36 * CAR.size).addScaledVector(nose, -0.3 * CAR.size)
       this.rattle(dt, 0.35)
       c.lookAt(c.position.clone().addScaledVector(nose, 10).addScaledVector(up, -1.5))
       c.fov = 72 + pace * 8; c.updateProjectionMatrix(); this.snap = true
