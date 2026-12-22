@@ -1,7 +1,27 @@
 {
   "name": "hairpin-heroes",
   "description": "Tiny cars. Tight tracks. Turbo-charged.",
+  "version": "0.1.0",
   "private": true,
-  "version": "0.0.0",
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc && vite build",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "models": "node scripts/models.mjs",
+    "startup": "python3 scripts/startup-images.py > /dev/null",
+    "artwork": "python3 scripts/artwork.py && npm run startup"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.5"
+  }
 }

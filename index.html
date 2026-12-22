@@ -2,16 +2,95 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#00D3DC" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Hairpin Heroes" />
+    <meta name="application-name" content="Hairpin Heroes" />
+    <meta name="theme-color" content="#00d3dc" />
+    <meta name="description" content="Tiny cars. Tight tracks. Turbo-charged. Race six toy-sized cars over bridges and round hairpins." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hairpin Heroes: Pocket Racing" />
+    <meta property="og:title" content="Hairpin Heroes: Pocket Racing" />
+    <meta property="og:description" content="Tiny cars. Tight tracks. Turbo-charged." />
+    <meta property="og:url" content="__SITE_URL__" />
+    <meta property="og:image" content="__SITE_URL__assets/img/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hairpin Heroes: Pocket Racing. A tiny red race car on a toy-sized track." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hairpin Heroes: Pocket Racing" />
+    <meta name="twitter:description" content="Tiny cars. Tight tracks. Turbo-charged." />
+    <meta name="twitter:image" content="__SITE_URL__assets/img/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Hairpin Heroes: Pocket Racing. A tiny red race car on a toy-sized track." />
+    <link rel="canonical" href="__SITE_URL__" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%assets/ui/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%assets/ui/apple-touch-icon.png" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2868x1320.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2736x1260.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2622x1206.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2796x1290.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2556x1179.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2778x1284.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2532x1170.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2436x1125.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2688x1242.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1792x828.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1334x750.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2208x1242.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2064x2752.png" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2752x2064.png" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1668x2420.png" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2420x1668.png" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1640x2360.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2360x1640.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2388x1668.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1668x2224.png" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2224x1668.png" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1620x2160.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2160x1620.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1536x2048.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2048x1536.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/1488x2266.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2266x1488.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2732x2048.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
+    <style>
+      html { background: #00d3dc; }
+      /* Loading screen, matching the iOS launch images (scripts/startup-images.py). The game dismisses it: #splash.classList.add('done') */
+      #splash { position: fixed; inset: 0; z-index: 99; background: #00d3dc; transition: opacity 0.4s, visibility 0.4s; }
+      #splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+      .splash-logo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(80vw, 520px, 120vh); }
+      .splash-logo img { display: block; width: 100%; height: auto; aspect-ratio: 83 / 40; }
+      .splash-bar { position: absolute; left: 17%; top: calc(100% + 12px); width: 66%; height: 22px; padding: 5px; box-sizing: border-box; background: #091738; border-radius: 7px; box-shadow: 1px 4px 0 #091738; transform: rotate(-5deg) skewX(-13deg); }
+      .splash-bar i { display: block; width: 0; height: 100%; background: #ffda15; border-radius: 3px; transition: width 6s cubic-bezier(0.1, 0.7, 0.2, 1); }
+      #splash.done .splash-bar i { width: 100% !important; transition-duration: 0.2s; }
+    </style>
     <title>Hairpin Heroes: Pocket Racing</title>
-    <link rel="icon" href="brand/favicon.svg" />
     <link rel="stylesheet" href="src/ui/home.css" />
     <link rel="stylesheet" href="src/ui/screens.css" />
     <script defer src="src/ui/course.js"></script>
     <script defer src="src/ui/menus.js"></script>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading"><div class="splash-logo"><img src="brand/logo.svg" alt="Hairpin Heroes: Pocket Racing" /><span class="splash-bar"><i></i></span></div></div>
+    <script>requestAnimationFrame(function () { requestAnimationFrame(function () { document.querySelector('#splash i').style.width = '88%' }) })</script>
     <main class="scene">
       <img alt="" class="art" src="brand/key-art.png" draggable="false" />
       <div class="front">
