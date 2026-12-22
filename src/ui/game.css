@@ -618,20 +618,20 @@ kbd {
   .pieces {
     grid-template-columns: repeat(6, 1fr);
     gap: 14em 12em;
-    margin: 20em 0;
+    margin: 16em 0;
   }
   .pieces .tile {
-    height: 108em;
+    height: 98em;
   }
   .pieces .tile b {
-    font-size: 15em;
+    font-size: 13.5em;
   }
   .extras {
     right: 6%;
     bottom: calc(max(4%, env(safe-area-inset-bottom)) + 112em);
   }
   .screen .buildTools {
-    top: 63.5%;
+    top: 62%;
   }
   #pages[data-view='builder'] .courseLayer {
     top: 11%;
