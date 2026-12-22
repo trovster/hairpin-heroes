@@ -141,7 +141,8 @@ export class Game {
     this.world?.dispose(); this.skids?.dispose(); this.chips?.dispose()
     for (const car of this.cars) car.dispose()
     this.setGhost()
-    this.lights?.removeFromParent(); this.sky?.dispose()
+    this.lights?.removeFromParent(); (this.lights?.children[0] as DirectionalLight | undefined)?.dispose() // frees its shadow map
+    this.sky?.dispose()
     this.cars = []; this.world = this.skids = this.chips = this.lights = this.race = undefined
     this.marker.visible = false; this.paused = false; this.spare = 0; this.stage = 0; this.laps = 0
   }

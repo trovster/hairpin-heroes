@@ -30,7 +30,7 @@ self.addEventListener('activate', (e) => {
 })
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).catch(() => e.request.mode === 'navigate' ? caches.match('./') : Response.error())))
+  e.respondWith(caches.match(e.request, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(e.request).catch(() => e.request.mode === 'navigate' ? caches.match('./') : Response.error())))
 })
 `,
     })
@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => {
     // Works at a domain root or a GitHub Pages repository subpath.
     base: './',
     server: { host: '0.0.0.0' },
+    build: { chunkSizeWarningLimit: 800 }, // three.js
     plugins: [offline, { name: 'site-metadata', transformIndexHtml: (html: string) => html.replaceAll('__SITE_URL__', site) }],
   }
 })

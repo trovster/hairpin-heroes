@@ -224,8 +224,7 @@ dialog .tile b {
 .clock {
   top: calc(max(26em, env(safe-area-inset-top)));
   left: 50%;
-  translate: -50%;
-  transform: skewX(-12deg);
+  transform: translateX(-50%) skewX(-12deg);
   padding: 9em 30em 13em;
   flex-direction: column;
   align-items: center;
@@ -611,7 +610,7 @@ kbd {
   .clock {
     top: calc(max(26em, env(safe-area-inset-top)) + 208em);
     left: calc(max(34em, env(safe-area-inset-left)) - 10em);
-    translate: none;
+    transform: skewX(-12deg);
   }
   .clock b {
     font-size: 40em;
