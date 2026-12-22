@@ -2,16 +2,6 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
-/** Vite leaves classic (non-module) scripts out of the build: copy those index.html names to the same path in dist/. */
-const classicScripts: Plugin = {
-  name: 'classic-scripts',
-  apply: 'build',
-  generateBundle() {
-    for (const [, src] of readFileSync('index.html', 'utf8').matchAll(/<script defer src="(src\/[^"]+)"/g))
-      this.emitFile({ type: 'asset', fileName: src, source: readFileSync(src) })
-  },
-}
-
 /** Emits sw.js: precaches every built and public file so the game runs offline once it has loaded online. */
 const offline: Plugin = {
   name: 'offline',
@@ -26,7 +16,7 @@ const offline: Plugin = {
     const files = ['./', ...[...Object.keys(bundle), ...assets].sort()]
     const hash = createHash('sha1').update(JSON.stringify(files))
     for (const f of assets) hash.update(readFileSync(`public/${f}`))
-    for (const out of Object.values(bundle)) hash.update(out.type === 'asset' ? out.source : out.code) // index.html and the classic scripts keep their names
+    for (const out of Object.values(bundle)) hash.update(out.type === 'asset' ? out.source : out.code) // index.html keeps its name
     this.emitFile({
       type: 'asset',
       fileName: 'sw.js',
@@ -55,6 +45,6 @@ export default defineConfig(({ mode }) => {
     // Works at a domain root or a GitHub Pages repository subpath.
     base: './',
     server: { host: '0.0.0.0' },
-    plugins: [classicScripts, offline, { name: 'site-metadata', transformIndexHtml: (html: string) => html.replaceAll('__SITE_URL__', site) }],
+    plugins: [offline, { name: 'site-metadata', transformIndexHtml: (html: string) => html.replaceAll('__SITE_URL__', site) }],
   }
 })

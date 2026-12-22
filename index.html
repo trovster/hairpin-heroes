@@ -85,14 +85,14 @@
     <title>Hairpin Heroes: Pocket Racing</title>
     <link rel="stylesheet" href="src/ui/home.css" />
     <link rel="stylesheet" href="src/ui/screens.css" />
-    <script defer src="src/ui/course.js"></script>
-    <script defer src="src/ui/menus.js"></script>
+    <link rel="stylesheet" href="src/ui/game.css" />
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <div id="splash" role="status" aria-label="Loading"><div class="splash-logo"><img src="brand/logo.svg" alt="Hairpin Heroes: Pocket Racing" /><span class="splash-bar"><i></i></span></div></div>
     <script>requestAnimationFrame(function () { requestAnimationFrame(function () { document.querySelector('#splash i').style.width = '88%' }) })</script>
     <main class="scene">
-      <img alt="" class="art" src="brand/key-art.png" draggable="false" />
+      <img alt="" class="art" src="%BASE_URL%assets/img/key-art.webp" draggable="false" />
       <div class="front">
         <h1>
           <picture
@@ -196,25 +196,11 @@
           </button>
         </nav>
       </div>
+      <p class="credit">Scenery models by <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a></p>
     </main>
     <div id="pages" hidden>
       <div class="landscape"></div>
-      <svg width="0" height="0" class="filters" aria-hidden="true">
-        <filter id="paint" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-          <feColorMatrix
-            id="tint"
-            result="channel"
-            values="1 -1.26 0 0 0  1 -1.26 0 0 0  1 -1.26 0 0 0  0 0 0 1 0"
-          />
-          <feColorMatrix in="channel" id="added" result="plus" />
-          <feColorMatrix in="channel" id="removed" result="minus" />
-          <feComposite in="SourceGraphic" in2="minus" operator="arithmetic" k2="1" k3="-1" result="base" />
-          <feComposite in="base" in2="plus" operator="arithmetic" k2="1" k3="1" />
-        </filter>
-      </svg>
-      <div class="workshop">
-        <img id="vehicle" src="brand/garage.png" alt="Your car on the garage turntable" />
-      </div>
+      <div class="workshop"></div>
       <div class="frame">
         <header class="pagebar">
           <button class="tile back" aria-label="Back to main menu" title="Main menu (Esc)">
@@ -446,8 +432,8 @@
                   fill="currentColor"
                 />
               </svg>
-              6 racers</span
-            >
+              <b id="field"></b></span
+            ><i></i><span id="record"></span>
           </div>
           <button class="tile primary" id="start" aria-label="Start race">
             <svg
@@ -518,53 +504,7 @@
         <section id="builder" class="screen" aria-labelledby="builderHeading" hidden>
           <div class="buildTools">
             <div class="themes" role="group" aria-label="Track theme"></div>
-            <div class="pieces" role="group" aria-label="Add a track piece">
-              <button class="tile" data-turn="-1">
-                <svg
-                  aria-hidden="true"
-                  class="ico"
-                  viewBox="0 0 48 48"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="5.3"
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                >
-                  <path d="M36 42V29Q36 16 23 16H6M18 4L6 16L18 28" />
-                </svg>
-                <b>Left</b>
-              </button>
-              <button class="tile" data-turn="0">
-                <svg
-                  aria-hidden="true"
-                  class="ico"
-                  viewBox="0 0 48 48"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="5.3"
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                >
-                  <path d="M24 42V5M10 19L24 5L38 19" />
-                </svg>
-                <b>Straight</b>
-              </button>
-              <button class="tile" data-turn="1">
-                <svg
-                  aria-hidden="true"
-                  class="ico"
-                  viewBox="0 0 48 48"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="5.3"
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                >
-                  <path d="M36 42V29Q36 16 23 16H6M18 4L6 16L18 28" />
-                </svg>
-                <b>Right</b>
-              </button>
-            </div>
+            <div class="pieces" role="group" aria-label="Add a track piece"></div>
             <div class="actions">
               <button class="tile" id="undo" aria-label="Undo" title="Undo (Z)">
                 <svg
@@ -628,6 +568,11 @@
               <b id="count"></b></span
             ><i></i><span id="status"></span>
           </div>
+          <div class="extras">
+            <button class="tile" id="mine"><b>My tracks</b></button>
+            <button class="tile" id="share"><b>Share</b></button>
+            <button class="tile" id="race6"><b>Race five rivals</b></button>
+          </div>
           <button class="tile primary" id="test" aria-label="Test drive">
             <span class="joinLabel"
               ><svg
@@ -673,25 +618,43 @@
           </button>
         </section>
         <div class="courseLayer"><canvas id="course" width="1" height="1" role="img"></canvas></div>
-        <section id="drive" hidden aria-label="Race preview">
-          <div class="lapPanel"><span id="driving"></span><b id="progress"></b></div>
-          <button class="tile primary" id="stop">
-            <svg
-              aria-hidden="true"
-              class="ico"
-              viewBox="0 0 48 48"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="5.3"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-            >
-              <path d="M23 7L6 24L23 41M8 24H42" />
-            </svg>
-            <b id="returnLabel"></b>
-          </button>
-        </section>
+        
       </div>
     </div>
+    <section id="hud" aria-label="Race" hidden>
+      <div class="sign standing"><b id="place"></b><span id="of"></span></div>
+      <div class="sign lapSign"><span>Lap</span><b id="lapNo"></b></div>
+      <div class="sign clock"><b id="lapTime"></b><span id="bestLap"></span></div>
+      <canvas id="map" width="336" height="240" role="img" aria-label="Track map"></canvas>
+      <div class="hudButtons"></div>
+      <div id="call" aria-live="assertive"></div>
+      <div class="pads"></div>
+    </section>
+    <dialog id="paused" aria-labelledby="pausedTitle">
+      <h2 id="pausedTitle">Paused</h2>
+      <div class="stack">
+        <button class="tile go" id="resume"><b>Resume</b></button>
+        <button class="tile" id="restart"><b>Restart</b></button>
+        <button class="tile" id="quit"><b>Menu</b></button>
+      </div>
+      <div class="toggles"></div>
+      <p class="keys"><kbd>W A S D</kbd> or arrows drive <kbd>Space</kbd> handbrake <kbd>C</kbd> camera <kbd>R</kbd> reset <kbd>M</kbd> mute</p>
+    </dialog>
+    <dialog id="results" aria-labelledby="resultsTitle">
+      <h2 id="resultsTitle"></h2>
+      <p id="news"></p>
+      <ol id="table"></ol>
+      <div class="stack">
+        <button class="tile go" id="next"><b>Next track</b></button>
+        <button class="tile" id="again"><b>Retry</b></button>
+        <button class="tile" id="leave"><b>Menu</b></button>
+      </div>
+    </dialog>
+    <dialog id="shelf" aria-labelledby="shelfTitle">
+      <h2 id="shelfTitle">My tracks</h2>
+      <div id="slots"></div>
+      <button class="tile" id="shut" autofocus><b>Done</b></button>
+    </dialog>
+    <p id="toast" role="status"></p>
   </body>
 </html>

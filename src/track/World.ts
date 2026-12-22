@@ -67,7 +67,7 @@ export class World {
     const lights = new Group(), look = LOOKS[theme], sun = new DirectionalLight(look.sun, 2.5)
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05; sun.shadow.intensity = 0.62
     World.aim(sun)
-    lights.add(sun, sun.target, new HemisphereLight('#e4fbff', theme === 'rally' ? '#d8a878' : '#b9d6a0', 1.75))
+    lights.add(sun, sun.target, new HemisphereLight('#e4fbff', theme === 'rally' ? '#d8a878' : '#b4c6dc', 1.75))
     return lights
   }
   /** Spread the shadows over the whole board, or gather them round one place for a crisper edge. */
@@ -282,7 +282,7 @@ export class World {
       if (theme === 'street') {
         // Keep the road in sight from above: nothing tall just south of it.
         const behind = [1, 2].find(n => path.cellsAt(x, z - n).length)
-        if (roll < 0.56 && behind !== 1) {
+        if (roll < 0.46 && behind !== 1) {
           const tall = !behind && (!road || random() < 0.45), name = tall ? pick(['flatsRed', 'flatsBlue', 'flatsYellow', 'tower'] as const) : pick(['shopRed', 'shopBlue', 'shopYellow'] as const)
           this.put(name, cx, cz, turn); block(cx, cz, tall ? 13 : 6)
         } else { scatter(['round', 'pine', 'bush'], 2 + Math.floor(random() * 3)); if (road && random() < 0.5) this.put('lamp', cx + Math.sin(turn) * 3, cz + Math.cos(turn) * 3, turn) }
@@ -295,8 +295,8 @@ export class World {
       } else {
         if (roll < 0.1 && road) { this.put(pick(['grandStandAwning', 'grandStandCovered']), cx, cz, turn, 0.9); block(cx, cz, 9, 3.7) }
         else if (roll < 0.18 && road) { this.put('billboard', cx, cz, turn, 0.8); scatter(['bush', 'pineLime'], 2) }
-        else if (roll < 0.25) { this.put('tent', cx, cz, turn, 0.8); block(cx, cz, 4.5, 3.2) }
-        else if (roll < 0.33 && road) for (let i = -1; i <= 1; i++) this.put(pick(['flagCheckers', 'flagRed', 'flagGreen']), cx + Math.sin(turn) * 2 + Math.cos(turn) * i * 2.2, cz + Math.cos(turn) * 2 - Math.sin(turn) * i * 2.2, turn, 0.75)
+        else if (roll < 0.205) { this.put('tent', cx, cz, turn, 0.8); block(cx, cz, 4.5, 3.2) }
+        else if (roll < 0.29 && road) for (let i = -1; i <= 1; i++) this.put(pick(['flagCheckers', 'flagRed', 'flagGreen']), cx + Math.sin(turn) * 2 + Math.cos(turn) * i * 2.2, cz + Math.cos(turn) * 2 - Math.sin(turn) * i * 2.2, turn, 0.75)
         else scatter(['pine', 'pine', 'pineLime', 'bush'], 2 + Math.floor(random() * 3))
       }
     }
@@ -332,6 +332,8 @@ export class World {
     }
   }
 
+  /** No clouds: the menus have a sky of their own. */
+  clear() { if (this.clouds) this.clouds.visible = false }
   update(time: number) { if (this.clouds) this.clouds.position.x = Math.sin(time * 0.02) * 8 }
 
   dispose() {

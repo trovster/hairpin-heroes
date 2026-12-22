@@ -49,7 +49,7 @@ test('the features the plan asks for are there', () => {
 })
 
 test('bad tracks are refused, with the tile and the reason', () => {
-  for (const [text, reason] of [['S', /./], ['S R1 S R1', /./], ['Q', /./], ['S D', /./], ['3S Y( S | R1 ) S', /./]]) assert.throws(() => load(text), e => reason.test(e.message) && e.message.length > 8, text)
+  for (const [text, reason] of [['S', /./], ['S R1 S R1', /./], ['Q', /./], ['S D', /./], ['3S Y( S | R1 ) S', /./], ['999999999S', /Unknown/], ['99S 99S 99S', /too many/]]) assert.throws(() => load(text), e => reason.test(e.message) && e.message.length > 8, text)
   const { problems } = layout(parse('R1 R1 S R1 2S R1 S'))
   assert.ok(problems.length && problems.every(p => p.reason), 'a corner on top of another road is a problem')
 })

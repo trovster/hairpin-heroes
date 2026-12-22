@@ -49,6 +49,9 @@ export class Game {
   private chips?: Chips
   private garage?: Garage
   private marker = new Mesh(new ConeGeometry(1.5, 2.8, 4), new MeshBasicMaterial({ color: '#ffda15', depthTest: false, transparent: true }))
+  private ghost?: CarModel
+  private haunt?: number[]
+  private colour = 0
   private spare = 0
   private stage = 0
   private clock = 0
@@ -90,7 +93,7 @@ export class Game {
     // Start with the field already strung out along the track.
     for (let i = 0; i < 480; i++) this.race!.step(DT)
     for (const [i, car] of this.cars.entries()) car.remember(this.race!.racers[i].car)
-    this.world!.signal(4); this.frameBoard()
+    this.world!.signal(4); this.world!.clear(); this.frameBoard()
   }
   /** The builder: an unfinished track, seen from above. */
   draft(text: string, theme: Theme) {
@@ -98,6 +101,7 @@ export class Game {
     const plan = arrange(parse(text), false)
     this.world = new World(new Path(plan), theme, this.models, { open: !plan.closed })
     this.lights = World.lights(theme)
+    this.world.clear()
     this.scene.add(this.world.group, this.lights); this.scene.background = null
     this.frameBoard()
   }
@@ -106,11 +110,27 @@ export class Game {
     this.garage ??= new Garage(COLOURS[colour][1])
     this.garage.colour(COLOURS[colour][1]); this.garage.resize(this.size[0], this.size[1])
   }
-  start(event: Event, colour: number) {
-    this.build(event, colour, false)
+  start(event: Event, colour: number, ghost?: number[]) {
+    this.build(event, colour, false); this.colour = colour; this.setGhost(ghost)
     this.kind = 'race'; this.sky = World.sky(event.theme)
     this.cameras.cut()
   }
+  /** A see-through car that repeats your best lap. */
+  setGhost(path?: number[]) {
+    this.ghost?.dispose(); this.ghost = undefined; this.haunt = path
+    if (!path) return
+    this.ghost = new CarModel(COLOURS[this.colour][1]); this.ghost.fade(); this.scene.add(this.ghost.root)
+  }
+  private follow(time: number) {
+    const { ghost, haunt } = this
+    if (!ghost || !haunt) return
+    const at = Math.max(0, time * 10), i = Math.floor(at) * 4, t = at % 1, a = haunt.slice(i, i + 4), b = haunt.slice(i + 4, i + 8)
+    ghost.root.visible = b.length === 4
+    if (b.length < 4) return
+    const mix = (k: number) => a[k] + (b[k] - a[k]) * t, turn = Math.atan2(Math.sin(b[3] - a[3]), Math.cos(b[3] - a[3]))
+    ghost.root.position.set(mix(0), mix(1), mix(2)); ghost.root.rotation.y = -(a[3] + turn * t)
+  }
+
   /** Point the camera at the whole board. */
   private frameBoard() {
     if (this.kind === 'preview') this.cameras.fit(BOX, -0.34, 0.8, 0.02)
@@ -120,6 +140,7 @@ export class Game {
   private clear() {
     this.world?.dispose(); this.skids?.dispose(); this.chips?.dispose()
     for (const car of this.cars) car.dispose()
+    this.setGhost()
     this.lights?.removeFromParent(); this.sky?.dispose()
     this.cars = []; this.world = this.skids = this.chips = this.lights = this.race = undefined
     this.marker.visible = false; this.paused = false; this.spare = 0; this.stage = 0; this.laps = 0
@@ -176,6 +197,7 @@ export class Game {
 
     const stage = race.countdown > 3 ? 0 : race.countdown > 0 ? 4 - Math.ceil(race.countdown) : 4
     if (stage !== this.stage) { this.stage = stage; this.world!.signal(stage); this.listener.lights(stage) }
+    this.follow(race.lapTime)
     const { car } = race.player
     if (car.hit > 2.5) this.cameras.shake(car.hit / 14)
     this.cars[0].helmet.visible = this.cameras.view !== 'inside'
@@ -191,6 +213,7 @@ export class Game {
       if (race.player.finish) this.listener.finish(race); else this.listener.lap(race)
     }
     this.listener.frame(race, dt)
+    car.hit = car.landed = 0 // the hardest knock and landing since the last frame
   }
 
   /** Marks and chips from the back wheels. */

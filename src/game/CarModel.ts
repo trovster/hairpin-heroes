@@ -10,6 +10,7 @@ export const COLOURS: [name: string, hex: string][] = [
 const WHEEL = 0.48 // radius (m)
 const CREAM = '#fff0cf', DARK = '#2b2d36'
 const painted = new MeshPhongMaterial({ vertexColors: true, specular: '#3a3a3a', shininess: 38 })
+const mist = new MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.35, depthWrite: false })
 const shades = (hex: string) => [1, 0.86, 0.72].map(k => '#' + new Color(hex).multiplyScalar(k).getHexString())
 
 /** A faceted helmet with a cream stripe and a dark visor, in the car's colour. */
@@ -99,6 +100,9 @@ export class CarModel {
     this.shell.geometry.dispose(); this.shell.geometry = bodywork(hex)
     this.helmet.geometry.dispose(); this.helmet.geometry = helmet(hex)
   }
+
+  /** Turn this car into a ghost. */
+  fade() { this.root.traverse(node => { if (node instanceof Mesh) { node.material = mist; node.castShadow = false } }) }
 
   /** Remember where the car was before a step, so drawing can blend between the two. */
   remember(car: Car) { const { x, y, z, heading } = car; this.last = { x, y, z, heading } }
