@@ -23,7 +23,8 @@ const offline: Plugin = {
       source: `const CACHE = 'hairpin-heroes-${hash.digest('hex').slice(0, 10)}'
 const FILES = ${JSON.stringify(files)}
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()))
+  // no-cache: check with the server, or a file the browser still holds from the last version ends up in this one
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()))
 })
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('hairpin-heroes-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
