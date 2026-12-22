@@ -130,7 +130,7 @@ export class UI {
     all('#race .themes button').forEach((b, j) => { pressed(b, i === j); b.innerHTML = `<b>${THEMES[j]}</b>${profile.open(j * 4) ? '' : icon('lock')}`; b.title = profile.open(j * 4) ? '' : `Win ${TRACKS[j * 4 - 1].name} to open` })
     $('#tracks').replaceChildren(...TRACKS.slice(first, first + 4).map(({ name }, j) => {
       const b = document.createElement('button'), track = first + j, open = profile.open(track)
-      b.className = 'tile' + (name.length > 13 ? ' long' : '') + (open ? '' : ' locked')
+      b.className = 'tile' + (open ? '' : ' locked')
       b.innerHTML = `<span class="number">${String(track + 1).padStart(2, '0')}</span><b>${name}</b><span class="awards">${open ? MODE_KEYS.map(m => medal(profile.best(track, m)?.place)).join('') : icon('lock')}</span>`
       b.setAttribute('aria-label', name + (open ? MODE_KEYS.map(m => { const best = profile.best(track, m); return best ? `. ${MODES[m].label}: ${ordinal(best.place)}, best lap ${clock(best.lap)}` : '' }).join('') : '. Locked'))
       b.onclick = () => this.select(track)
@@ -235,7 +235,7 @@ export class UI {
     const old = run.track === undefined ? undefined : profile.best(run.track, race.mode)
     const opened = run.track !== undefined && profile.finish(run.track, race.mode, place, race.best), next = run.track === undefined ? -1 : run.track + 1
     this.sound?.finish(place); this.hud.call(place === 1 ? 'You win!' : 'Finish!', 'go')
-    const news = [opened && `${TRACKS[next].name} is open${next % 4 ? '' : `. Welcome to the ${THEMES[next / 4]} stage`}!`, place === 1 && run.track === 11 && 'That’s the Grand Hairpin Prix. You’re a Hairpin Hero!', old && race.best < old.lap && 'New best lap!'].filter(Boolean)
+    const news = [opened && `${TRACKS[next].name} is open${next % 4 ? '' : `. Welcome to the ${THEMES[next / 4]} stage`}!`, place === 1 && run.track === 11 && 'That’s the Hairpin Prix. You’re a Hairpin Hero!', old && race.best < old.lap && 'New best lap!'].filter(Boolean)
     $('#resultsTitle').innerHTML = `${medal(place)}${ordinal(place)} place`
     $('#news').textContent = news.join(' ') || (place === 1 ? 'A clean sweep.' : run.track === undefined ? 'So close.' : `Win to open the next track.`)
     const forward = next >= 0 && profile.open(next)

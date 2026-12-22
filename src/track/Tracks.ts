@@ -15,7 +15,7 @@ const LIST: [name: string, layout: string][] = [
   ['Pit Straight', 'R3 Y( L2 R2 2S R2 L2 | R1 L1 6S L1 R1 ) R3 S R3 9S R2'],
   ['Hairpin Alley', '5S 2R1 5S 2L1 5S 2R1 5S L2 2S L2 R1 L1 S L2 S U 5S D 2L2 R2 S 2L1'],
   ['The Corkscrew', 'S R2 2S U R2 2S R2 S R2 U R2 S R2 2S L2 S L2 2D S L2 3S L1 R1 6S L2 4S L2 L1'],
-  ['Grand Hairpin Prix', '5S R1 2S Y( 4S R2 S | R2 L1 3S R1 ) R2 2U 3S 2D R1 2S R1 6S R1 3S L2 Y( 3S 2R2 2S | R1 L1 R1 S R1 ) 3S R2'],
+  ['Hairpin Prix', '5S R1 2S Y( 4S R2 S | R2 L1 3S R1 ) R2 2U 3S 2D R1 2S R1 6S R1 3S L2 Y( 3S 2R2 2S | R1 L1 R1 S R1 ) 3S R2'],
 ]
 /** Rivals lose less on some tracks than a player does, so they are held back there. */
 const EASE: Record<string, number> = { 'Forest Fork': 0.9 }

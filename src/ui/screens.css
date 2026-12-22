@@ -281,14 +281,11 @@
   letter-spacing: -0.04em;
   white-space: nowrap;
 }
-#tracks .long b {
-  font-size: 22em;
-}
-#tracks .long .ico {
-  width: 27em;
-}
-#tracks .long {
+#tracks button {
   gap: 13em;
+}
+#tracks b {
+  font-size: 24em; /* the longest name, Switchback Ridge, just fits beside three medals */
 }
 #tracks .number {
   font-size: 23em;
@@ -586,9 +583,7 @@
   #tracks .ico {
     display: none;
   }
-  #tracks b,
-  #tracks .long b {
-    font-size: 24em;
+  #tracks b {
     line-height: 1.08;
     white-space: normal;
   }
@@ -762,8 +757,7 @@
   #tracks .ico {
     display: block;
   }
-  #tracks b,
-  #tracks .long b {
+  #tracks b {
     font-size: 27em;
   }
   .garageTools {
