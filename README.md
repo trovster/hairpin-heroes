@@ -1,4 +1,4 @@
-![Hairpin Heroes: Pocket Racing](public/assets/img/og-image.jpg)
+![Hairpin Heroes: Pocket Racing. Tiny cars. Tight tracks. Turbo-charged.](public/assets/img/og-image.jpg)
 
 # Hairpin Heroes: Pocket Racing
 
