@@ -56,7 +56,10 @@ dialog .ico {
 }
 #tracks .tile .awards {
   display: flex;
+  flex: none;
+  justify-content: flex-end;
   gap: 5em;
+  min-width: 86.5em; /* three medals, so a padlock takes the same room */
   margin-left: auto;
 }
 #tracks .tile.locked .ico {
@@ -679,7 +682,8 @@ kbd {
     bottom: max(4px, calc(env(safe-area-inset-bottom) - 8px));
   }
   #tracks .tile .awards {
-    gap: 3em;
+    gap: 1em;
+    min-width: 65em;
   }
   #tracks .medal {
     font-size: 14em;

@@ -30,10 +30,10 @@ It needs Python with Pillow (`pip install pillow`) and Chrome or Playwright's he
 
 ## Our own models
 
-The car, garage platform and most of the scenery are built by Blender scripts, modelled on `brand/key-art.png` and `brand/garage.png`. The results in `public/assets/models/brand/` are committed, so Blender is only needed to change them:
+The cars, garage platform and most of the scenery are built by Blender scripts, modelled on `brand/key-art.png` and `brand/garage.png`. The results in `public/assets/models/brand/` are committed, so Blender is only needed to change them:
 
 ```sh
-blender -b -P scripts/blender/car.py       # car.glb: paint is recoloured by the game, and each wheel's origin is its hub
+blender -b -P scripts/blender/car.py       # car-<stage>.glb: paint is recoloured by the game, and each wheel's origin is its hub
 blender -b -P scripts/blender/podium.py    # podium.glb
 blender -b -P scripts/blender/scenery.py   # everything else
 ```

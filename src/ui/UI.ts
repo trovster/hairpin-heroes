@@ -1,7 +1,7 @@
 import { layout, parse, stringify } from '../track/Layout'
 import { THEMES, TRACKS } from '../track/Tracks'
 import type { Theme } from '../track/Tracks'
-import { COLOURS } from '../game/CarModel'
+import { CARS, COLOURS } from '../game/CarModel'
 import type { Event, Game } from '../game/Game'
 import { MODES } from '../game/Race'
 import type { Mode, Race } from '../game/Race'
@@ -34,6 +34,8 @@ export class UI {
   private track = 0
   private trial = false
   private colour: number
+  /** The car on show in the garage. Only for looking at: each stage has its own. */
+  private vehicle = 0
   private run?: Run
   private tape: number[] = []
   private ghost: Ghost | null = null
@@ -76,7 +78,7 @@ export class UI {
       b.onclick = () => { if (owner === 'race') this.stage(i); else { this.builder.theme = theme; this.builder.refresh() } }
       $(`#${owner} .themes`).append(b)
     }
-    for (const b of all('.mode button')) b.onclick = () => {
+    for (const b of all('#race .mode button')) b.onclick = () => {
       const now = this.trial ? 3 : MODE_KEYS.indexOf(profile.mode), next = (now + Number(b.dataset.dir) + 4) % 4
       this.trial = next === 3
       if (!this.trial) { profile.mode = MODE_KEYS[next]; profile.save() }
@@ -89,6 +91,7 @@ export class UI {
       b.onclick = () => this.paint(i)
       $('#paints').append(b)
     })
+    for (const b of all('#garage .mode button')) b.onclick = () => this.browse(this.vehicle + Number(b.dataset.dir))
     button('#apply', () => { profile.colour = this.colour; profile.save(); this.home() })
   }
   private home() { location.hash = 'menu' }
@@ -112,7 +115,7 @@ export class UI {
     document.title = (TITLES[view] ?? 'Main menu') + ' • Hairpin Heroes: Pocket Racing'
     for (const key of Object.keys(TITLES)) { $('#' + key).hidden = view !== key; $(`#${key}Heading`).hidden = view !== key }
     if (view === 'race') this.stage(Math.floor(this.track / 4), this.track)
-    else if (view === 'garage') { this.game.showGarage(this.profile.colour); this.paint(this.profile.colour) }
+    else if (view === 'garage') { this.colour = this.profile.colour; this.browse(Math.floor(this.track / 4)) }
     else if (view === 'builder') this.builder.refresh()
     else { this.game.idle(); all('.choice').find(b => VIEWS[b.dataset.id!] === from)?.focus({ preventScroll: true }) }
     if (view) (document.activeElement as HTMLElement | null)?.blur()
@@ -122,7 +125,13 @@ export class UI {
     this.colour = i
     all('.swatch').forEach((b, j) => pressed(b, i === j))
     $('#colour').textContent = COLOURS[i][0]
-    this.game.showGarage(i)
+    this.game.showGarage(i, THEMES[this.vehicle])
+  }
+  private browse(i: number) {
+    this.vehicle = (i + THEMES.length) % THEMES.length
+    const theme = THEMES[this.vehicle]
+    $('#vehicle').innerHTML = `${CARS[theme]} <small>${theme} stage</small>`
+    this.paint(this.colour)
   }
 
   /** The mode whose wins count. A time trial needs a win in any mode, which is what beginner takes. */
@@ -160,7 +169,7 @@ export class UI {
     all('#tracks button').forEach((b, i) => pressed(b, i === track % 4))
     $('#level').textContent = trial ? 'Time Trial' : MODES[mode].label
     $('#laps').textContent = open ? (trial ? 'Any laps' : MODES[mode].laps + ' laps') : 'Locked'
-    $('#field').textContent = open ? (trial ? 'You and your ghost' : '6 racers') : this.need(track)
+    $('#field').textContent = open ? (trial ? 'You + ghost' : '6 racers') : this.need(track)
     const record = trial ? ghost && `Ghost ${clock(ghost.lap)}` : best && `${medal(best.place) + ordinal(best.place)} &nbsp;Best lap ${clock(best.lap)}`
     $('#record').innerHTML = open && record ? record : ''
     $('#record').previousElementSibling!.toggleAttribute('hidden', !(open && record))

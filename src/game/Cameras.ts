@@ -47,9 +47,9 @@ export class Cameras {
     const c = this.camera; c.near = 0.15
     const { position, rotation } = model.root, forward = new Vector3(-Math.sin(rotation.y), 0, -Math.cos(rotation.y)), pace = car.speed / 30
     if (this.view === 'inside') {
-      // The driver's eyes: over the nose, with the front wheels either side.
+      // The driver's eyes, which are higher up in some cars.
       const up = new Vector3(0, 1, 0).applyEuler(rotation), nose = new Vector3(0, 0, -1).applyEuler(rotation)
-      c.position.copy(position).addScaledVector(up, 1.36 * CAR.size).addScaledVector(nose, -0.3 * CAR.size)
+      c.position.copy(position).addScaledVector(up, (model.helmet.position.y + 0.24) * CAR.size).addScaledVector(nose, -0.3 * CAR.size)
       this.rattle(dt, 0.35)
       c.lookAt(c.position.clone().addScaledVector(nose, 10).addScaledVector(up, -1.5))
       c.fov = 72 + pace * 8; c.updateProjectionMatrix(); this.snap = true

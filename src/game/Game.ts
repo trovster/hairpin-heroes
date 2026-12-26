@@ -9,7 +9,7 @@ import type { Theme } from '../track/Tracks'
 import { BOARD, World } from '../track/World'
 import { CAR } from './Car'
 import { Cameras } from './Cameras'
-import { CarModel, COLOURS, loadCar } from './CarModel'
+import { CarModel, COLOURS, loadCars } from './CarModel'
 import { Chips } from './Chips'
 import { Garage } from './Garage'
 import type { Input } from './Input'
@@ -71,7 +71,7 @@ export class Game {
     document.addEventListener('visibilitychange', () => { this.last = 0 })
   }
   async load() {
-    [this.models] = await Promise.all([loadModels(), loadCar()])
+    [this.models] = await Promise.all([loadModels(), loadCars()])
     this.renderer.setAnimationLoop(time => this.frame(time))
   }
 
@@ -106,10 +106,10 @@ export class Game {
     this.scene.add(this.world.group, this.lights); this.scene.background = null
     this.frameBoard()
   }
-  showGarage(colour: number) {
+  showGarage(colour: number, theme: Theme) {
     this.clear(); this.kind = 'garage'
-    this.garage ??= new Garage(COLOURS[colour][1])
-    this.garage.colour(COLOURS[colour][1]); this.garage.resize(this.size[0], this.size[1])
+    this.garage ??= new Garage()
+    this.garage.show(theme, COLOURS[colour][1]); this.garage.resize(this.size[0], this.size[1])
   }
   start(event: Event, colour: number, ghost?: number[]) {
     this.build(event, colour, false); this.colour = colour; this.setGhost(ghost)
@@ -120,7 +120,7 @@ export class Game {
   setGhost(path?: number[]) {
     this.ghost?.dispose(); this.ghost = undefined; this.haunt = path
     if (!path) return
-    this.ghost = new CarModel(COLOURS[this.colour][1]); this.ghost.fade(); this.scene.add(this.ghost.root)
+    this.ghost = new CarModel(COLOURS[this.colour][1], this.race!.theme); this.ghost.fade(); this.scene.add(this.ghost.root)
   }
   private follow(time: number) {
     const { ghost, haunt } = this
@@ -155,7 +155,7 @@ export class Game {
     this.race = new Race(path, event.theme, { ...event, auto, seed: auto ? 7 : Math.floor(Math.random() * 1e9) })
     const others = COLOURS.filter((_, i) => i !== colour)
     this.cars = this.race.racers.map((racer, i) => {
-      const model = new CarModel(i ? others[(i * 3 + colour) % others.length][1] : COLOURS[colour][1])
+      const model = new CarModel(i ? others[(i * 3 + colour) % others.length][1] : COLOURS[colour][1], event.theme)
       model.remember(racer.car); this.scene.add(model.root)
       return model
     })

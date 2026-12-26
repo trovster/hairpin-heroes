@@ -375,6 +375,33 @@
   top: 53%;
   left: 5%;
 }
+/* The name of the car, on the front of its platform: the camera puts that 15% right of the middle (Garage.ts). */
+#garage .mode {
+  position: absolute;
+  left: calc(50% + 15vw);
+  bottom: max(3%, env(safe-area-inset-bottom));
+  width: 500em;
+  height: 102em;
+  transform: translateX(-50%) skewX(-12deg);
+}
+#garage .mode button {
+  width: 115em;
+}
+#garage .mode .ico {
+  width: 44em;
+  height: 44em;
+}
+#garage .mode strong {
+  font-size: 32em;
+  line-height: 1;
+  text-align: center;
+}
+#garage .mode small {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.56em;
+  color: var(--sun);
+}
 .paintBox {
   background: var(--navy);
   box-shadow:
@@ -566,15 +593,14 @@
     font-size: 27em;
   }
   #tracks {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* equal, whatever is in them */
     gap: 16em;
     margin: 20em 0;
   }
   #tracks button {
     height: 91em;
-    padding: 0 12em 3em;
-    gap: 12em;
+    padding: 0 8em 3em;
+    gap: 8em;
     text-align: left;
   }
   #tracks .number {
@@ -584,6 +610,7 @@
     display: none;
   }
   #tracks b {
+    font-size: 20em; /* leaves space between Roundabout or Switchback and three medals, even where Inter comes out wider */
     line-height: 1.08;
     white-space: normal;
   }
@@ -614,7 +641,8 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 3em;
-    bottom: max(4%, env(safe-area-inset-bottom));
+    top: calc(100% - max(4%, env(safe-area-inset-bottom)) - 98em); /* level with the start button, so a third line goes down, not up into .mode */
+    bottom: auto;
     left: 6%;
     min-height: 96em;
     max-width: calc(88% - 348em); /* long messages wrap beside the start button */
@@ -624,7 +652,8 @@
     font-size: 22em;
   }
   .stats #record {
-    font-size: 18em;
+    font-size: 17em;
+    white-space: nowrap;
   }
   .stats > i {
     display: none;
@@ -659,6 +688,11 @@
   }
   .actions b {
     font-size: 25em;
+  }
+  #garage .mode {
+    left: 50%;
+    top: calc(max(2.8%, env(safe-area-inset-top)) + 112em); /* under the page bar */
+    bottom: auto;
   }
   .garageTools {
     width: 78%;

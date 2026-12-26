@@ -9,7 +9,7 @@ A pocket-sized racing game with 12 hand-designed tracks, six racers per race and
 - **Race** through three stages (Street, Rally and Circuit) of four tracks. Win a track to open the next, in the same mode and any easier one. There are bridges, crossroads, a roundabout, jumps, water and forks.
 - **Beginner** has 2 laps, with help on the steering and brakes. **Expert** has 3 laps, faster rivals and a little steering help. **Pro Driver** has 3 laps at full pace, with less grip and no help.
 - **Time Trial** is you against the ghost of your best lap.
-- **Garage** has eight colours for your car.
+- **Garage** has eight colours for your car, and shows the three it goes on: a road racer for Street, an off-roader for Rally and an F1 car for Circuit. They all drive the same.
 - **Track Builder** lets you make, save, race and share your own tracks. A shared link holds the whole track.
 
 ## Controls

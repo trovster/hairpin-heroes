@@ -1,6 +1,8 @@
 import { Group, Mesh, MeshPhongMaterial, Vector3 } from 'three'
 import type { BufferGeometry, Object3D } from 'three'
 import { bake, load } from '../track/Models'
+import { THEMES } from '../track/Tracks'
+import type { Theme } from '../track/Tracks'
 import { CAR } from './Car'
 import type { Car } from './Car'
 
@@ -8,23 +10,23 @@ export const COLOURS: [name: string, hex: string][] = [
   ['Racing Red', '#fc281f'], ['Tangerine', '#ff8210'], ['Turbo Yellow', '#ffda15'], ['Lime Green', '#83e728'],
   ['Aqua', '#00d3dc'], ['Cobalt Blue', '#286aff'], ['Violet', '#9a63ff'], ['Hot Pink', '#ff4d94'],
 ]
+/** Each stage has its own car. They all drive the same. */
+export const CARS: Record<Theme, string> = { street: 'Road racer', rally: 'Off road', circuit: 'F1' }
 const painted = new MeshPhongMaterial({ vertexColors: true, specular: '#4a4a4a', shininess: 42 })
 const mist = new MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.35, depthWrite: false })
 
-/** The car from the key art (scripts/blender/car.py). It points along -z, and each wheel's origin is its hub. */
-let model: Object3D
-const wheels: { hub: Vector3; shape: BufferGeometry }[] = [], shells = new Map<string, { body: BufferGeometry; helmet: BufferGeometry }>()
-const seat = new Vector3()
-const part = (name: string, paint = {}) => { const node = model.getObjectByName(name)!.clone(); node.position.set(0, 0, 0); return bake(node, paint) }
-export async function loadCar() {
-  model = await load('brand/car')
-  for (const name of ['wheelFL', 'wheelFR', 'wheelBL', 'wheelBR']) wheels.push({ hub: model.getObjectByName(name)!.position, shape: part(name) })
-  seat.copy(model.getObjectByName('helmet')!.position)
-}
+/** The cars (scripts/blender/car.py). They point along -z, and each wheel's origin is its hub. */
+interface Design { model: Object3D; seat: Vector3; wheels: { hub: Vector3; shape: BufferGeometry }[]; shells: Map<string, { body: BufferGeometry; helmet: BufferGeometry }> }
+const designs = new Map<Theme, Design>()
+const part = (model: Object3D, name: string, paint = {}) => { const node = model.getObjectByName(name)!.clone(); node.position.set(0, 0, 0); return bake(node, paint) }
+export const loadCars = () => Promise.all(THEMES.map(async theme => {
+  const model = await load(`brand/car-${theme}`), at = (name: string) => model.getObjectByName(name)!.position
+  designs.set(theme, { model, seat: at('helmet'), shells: new Map(), wheels: ['wheelFL', 'wheelFR', 'wheelBL', 'wheelBR'].map(name => ({ hub: at(name), shape: part(model, name) })) })
+}))
 /** The bodywork and helmet in one colour, kept for the next car that wants it. */
-function shell(hex: string) {
+function shell({ model, shells }: Design, hex: string) {
   let made = shells.get(hex)
-  if (!made) shells.set(hex, made = { body: part('body', { paint: hex }), helmet: part('helmet', { paint: hex }) })
+  if (!made) shells.set(hex, made = { body: part(model, 'body', { paint: hex }), helmet: part(model, 'helmet', { paint: hex }) })
   return made
 }
 
@@ -32,24 +34,23 @@ function shell(hex: string) {
 export class CarModel {
   readonly root = new Group()
   readonly body = new Group()
-  readonly helmet = new Mesh(undefined, painted)
-  private shell = new Mesh(undefined, painted)
+  readonly helmet: Mesh
   private wheels: { pivot: Group; spin: Mesh; radius: number; front: boolean }[] = []
   private roll = 0
   private pitch = 0
   private last = { x: 0, y: 0, z: 0, heading: 0 }
 
-  constructor(hex: string) {
-    this.colour(hex); this.root.scale.setScalar(CAR.size)
-    this.helmet.position.copy(seat); this.body.add(this.shell, this.helmet); this.root.add(this.body)
-    for (const { hub, shape } of wheels) {
+  constructor(hex: string, theme: Theme) {
+    const design = designs.get(theme)!, made = shell(design, hex), bodywork = new Mesh(made.body, painted)
+    this.helmet = new Mesh(made.helmet, painted); this.root.scale.setScalar(CAR.size)
+    this.helmet.position.copy(design.seat); this.body.add(bodywork, this.helmet); this.root.add(this.body)
+    for (const { hub, shape } of design.wheels) {
       const pivot = new Group(), spin = new Mesh(shape, painted)
       pivot.position.copy(hub); pivot.add(spin); this.root.add(pivot)
       this.wheels.push({ pivot, spin, radius: hub.y, front: hub.z < 0 })
     }
-    this.root.traverse(node => { node.castShadow = true; node.receiveShadow = node === this.shell })
+    this.root.traverse(node => { node.castShadow = true; node.receiveShadow = node === bodywork })
   }
-  colour(hex: string) { const { body, helmet } = shell(hex); this.shell.geometry = body; this.helmet.geometry = helmet }
 
   /** Turn this car into a ghost. */
   fade() { this.root.traverse(node => { if (node instanceof Mesh) { node.material = mist; node.castShadow = false } }) }
