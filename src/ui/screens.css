@@ -339,6 +339,15 @@
 .mode strong {
   font-size: 25em;
 }
+#level {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+#level .ico {
+  width: 1.3em;
+  height: 1.3em;
+}
 .stats {
   position: absolute;
   left: 5%;

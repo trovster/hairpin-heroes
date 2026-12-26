@@ -167,7 +167,7 @@ export class UI {
   private details() {
     const { profile, track, trial } = this, { mode } = profile, open = profile.open(track, this.level), best = profile.best(track, mode), ghost = trial ? profile.ghost('' + track) : null
     all('#tracks button').forEach((b, i) => pressed(b, i === track % 4))
-    $('#level').textContent = trial ? 'Time Trial' : MODES[mode].label
+    $('#level').innerHTML = trial ? 'Time Trial' : (profile.complete(mode) ? `<span role="img" aria-label="Completed:">${icon('trophy')}</span>` : '') + MODES[mode].label
     $('#laps').textContent = open ? (trial ? 'Any laps' : MODES[mode].laps + ' laps') : 'Locked'
     $('#field').textContent = open ? (trial ? 'You + ghost' : '6 racers') : this.need(track)
     const record = trial ? ghost && `Ghost ${clock(ghost.lap)}` : best && `${medal(best.place) + ordinal(best.place)} &nbsp;Best lap ${clock(best.lap)}`

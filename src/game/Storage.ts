@@ -55,6 +55,8 @@ export class Profile {
   best(track: number, mode: Mode) { return this.bests.get(`${track}:${mode}`) }
   /** Won in this mode or a harder one. */
   won(track: number, mode: Mode) { return MODE_KEYS.slice(MODE_KEYS.indexOf(mode)).some(m => this.best(track, m)?.place === 1) }
+  /** Every track won in this mode or a harder one. */
+  complete(mode: Mode) { return TRACKS.every((_, track) => this.won(track, mode)) }
   /** The first track is always open. A win opens the next one in the same mode and any easier one: so winning track 4 opens Rally. */
   open(track: number, mode: Mode) { return track === 0 || (track < TRACKS.length && (this.unlocked || this.won(track - 1, mode))) }
   /** Record a finished race. Says whether it opened the next track in that mode. */

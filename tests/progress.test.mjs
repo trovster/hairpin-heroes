@@ -25,6 +25,13 @@ test('winning track 4 opens Rally, winning track 8 opens Circuit, winning the la
   const p = new Profile()
   for (let i = 0; i < 12; i++) { assert.ok(p.open(i, 'beginner') && !p.open(i + 1, 'beginner')); assert.equal(p.finish(i, 'beginner', 1, 30), i < 11) }
 })
+test('a mode is complete once every track is won in it or a harder one', () => {
+  const p = new Profile(), done = () => MODE_KEYS.map(mode => p.complete(mode))
+  for (let i = 0; i < 11; i++) p.finish(i, 'beginner', 1, 30)
+  p.finish(11, 'beginner', 2, 30); assert.deepEqual(done(), [false, false, false])
+  p.finish(11, 'expert', 1, 30); assert.deepEqual(done(), [true, false, false])
+  assert.ok(new Profile().complete('beginner'))
+})
 test('unlocking opens every track in every mode, and is not saved', () => {
   const p = new Profile()
   p.unlocked = true
