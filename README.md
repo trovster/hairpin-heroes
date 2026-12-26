@@ -4,6 +4,10 @@
 
 > **Tiny cars. Tight tracks. Turbo-charged.**
 
+[![Play Hairpin Heroes: Pocket Racing](play-the-game.svg)](https://hairpin-heroes.games.trovster.com)
+<br>
+[Find out more](https://games.trovster.com/hairpin-heroes/)
+
 A pocket-sized racing game with 12 hand-designed tracks, six racers per race and a track builder. It runs in the browser, on a computer, tablet or phone, and can be installed to play offline.
 
 - **Race** through three stages (Street, Rally and Circuit) of four tracks. Win a track to open the next, in the same mode and any easier one. There are bridges, crossroads, a roundabout, jumps, water and forks.
