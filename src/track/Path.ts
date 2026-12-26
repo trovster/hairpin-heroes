@@ -8,6 +8,7 @@ export interface Frame { x: number; y: number; z: number; heading: number; curva
 interface Run { s: number; length: number; k: number; x: number; z: number; heading: number; piece: Placed; pieceS: number; pieceLength: number }
 
 export const DECK = 0.9 // thickness of a bridge deck (m)
+const SPLIT = 2 * TILE + 1 // the two roads of a fork are clear of each other by here, even with the widest bend (m)
 
 /** One route's centre line, in metres: exact lines and arcs, so nothing jitters. */
 export class Route {
@@ -46,6 +47,16 @@ function along({ x, z, heading, k }: Run, s: number) {
   const end = heading + k * s
   if (!k) return { x: x + Math.sin(heading) * s, z: z - Math.cos(heading) * s, heading }
   return { x: x + (Math.cos(heading) - Math.cos(end)) / k, z: z - (Math.sin(end) - Math.sin(heading)) / k, heading: end }
+}
+
+/** A point measured from one line or arc: how far along it, and how far to the right. */
+function project({ x, z, heading, k }: Run, px: number, pz: number) {
+  const dx = px - x, dz = pz - z
+  if (!k) return { s: dx * Math.sin(heading) - dz * Math.cos(heading), d: dx * Math.cos(heading) + dz * Math.sin(heading) }
+  const r = 1 / k, way = Math.sign(k), cx = x + Math.cos(heading) * r, cz = z + Math.sin(heading) * r
+  // Angle swept from the start of the arc, in the direction of travel.
+  const a = (Math.atan2(pz - cz, px - cx) - Math.atan2(z - cz, x - cx)) * way
+  return { s: ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) * Math.abs(r), d: r - way * Math.hypot(px - cx, pz - cz) }
 }
 
 /** Something that drives on the track: its route, the distance along it and its offset (+ right). */
@@ -94,7 +105,23 @@ export class Path {
     return { lane: 0, s: to }
   }
 
-  /** Move onto the right route after `s` has changed: the side of the road picks the way at a fork. */
+  /** The same spot on the other way through a fork, if the two roads still overlap there and that one is nearer. */
+  across({ lane, s, d }: OnTrack): OnTrack | undefined {
+    const fork = this.forks.find(f => (lane ? f.lane === lane : s >= f.from && s < f.to))
+    if (!fork) return
+    const f = this.at(lane, s), x = f.x + Math.cos(f.heading) * d, z = f.z + Math.sin(f.heading) * d
+    const span = (l: number) => (l ? [0, this.routes[l].length] : [fork.from, fork.to]), to = lane ? 0 : fork.lane, [from, end] = span(lane), [start, stop] = span(to)
+    let best: OnTrack | undefined
+    for (const run of this.routes[to].runs) {
+      const p = project(run, x, z), at = run.s + p.s
+      if (p.s < 0 || p.s > run.length || at < start || at > stop || Math.abs(p.d) >= Math.abs(best?.d ?? d)) continue
+      if (Math.min(Math.max(s - from, at - start), Math.max(end - s, stop - at)) > SPLIT || Math.abs(this.at(to, at).y - f.y) > 1) continue
+      best = { lane: to, s: at, d: p.d }
+    }
+    return best
+  }
+
+  /** Move onto the right route after `s` has changed. The side of the road is the first guess at a fork; `across` puts it right. */
   settle(car: OnTrack, before: number) {
     if (car.lane) {
       const fork = this.forks[car.lane - 1], { length } = this.routes[car.lane]
@@ -136,19 +163,8 @@ export class Path {
   near(route: Route, x: number, y: number, z: number, margin = 0, skip?: (run: Run) => boolean) {
     for (const run of route.runs) {
       if (skip?.(run)) continue
-      let s: number, gap: number
-      if (!run.k) {
-        const dx = x - run.x, dz = z - run.z
-        s = dx * Math.sin(run.heading) - dz * Math.cos(run.heading)
-        gap = Math.abs(dx * Math.cos(run.heading) + dz * Math.sin(run.heading))
-      } else {
-        const r = 1 / run.k, cx = run.x + Math.cos(run.heading) * r, cz = run.z + Math.sin(run.heading) * r
-        gap = Math.abs(Math.hypot(x - cx, z - cz) - Math.abs(r))
-        // Angle swept from the start of the arc, in the direction of travel.
-        const a = Math.atan2(z - cz, x - cx) - Math.atan2(run.z - cz, run.x - cx), way = Math.sign(run.k)
-        s = (((a * way) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) * Math.abs(r)
-      }
-      if (gap > HALF + margin || s < -0.01 || s > run.length + 0.01) continue
+      const { s, d } = project(run, x, z)
+      if (Math.abs(d) > HALF + margin || s < -0.01 || s > run.length + 0.01) continue
       if (Math.abs(route.at(run.s + Math.max(0, Math.min(run.length, s))).y - y) < LEVEL / 2) return true
     }
     return false

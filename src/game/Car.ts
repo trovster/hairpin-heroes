@@ -3,7 +3,7 @@ import type { Path } from '../track/Path'
 import { HALF } from '../track/Pieces'
 
 export interface Controls { steer: number; throttle: number; brake: number; handbrake: number }
-export interface Assist { /** share of each bend steered for you, 0..1 */ steer: number; brake: boolean; /** tyre grip, 1 = normal */ grip: number }
+export interface Assist { /** slow down for bends */ brake: boolean; /** tyre grip, 1 = normal */ grip: number }
 
 /** Size of a race car against its model, which is 2.2 x 4.2 m. The road is 6.6 m wide. Everything that depends on the car's size follows this. */
 const SIZE = 0.55
@@ -26,7 +26,7 @@ export const SURFACE: Record<Theme, { grip: number; pace: number }> = {
 }
 const WATER_DRAG = 0.8 // share of speed lost per second in water
 const TURN_DRAG = 0.32 // share of speed lost per radian turned
-const STRAIGHTEN = 2.5 // how fast the car lines up with the road when you let go of the steering
+const SCRAPE = 200 // speed lost while pushing along a barrier (m/s²), so that it can't be used to get round a bend
 const SLIDE = 0.25 // angle between nose and travel that starts leaving marks (rad): a tight corner on the limit does, a wide one does not
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -73,7 +73,7 @@ export class Car {
   private vy = 0
   readonly path: Path
   readonly theme: Theme
-  assist: Assist = { steer: 0, brake: false, grip: 1 }
+  assist: Assist = { brake: false, grip: 1 }
   /** Rivals run a little under or over the standard top speed. */
   power = 1
 
@@ -110,16 +110,10 @@ export class Car {
     if (wet) this.v -= this.v * WATER_DRAG * dt
 
     // Steering, weaker off the ground. The handbrake swings the tail out: more turn, much less grip.
-    const most = turnRate(this.v) * (this.airborne ? 0.25 : hand ? 1.45 : 1), way = this.v < 0 ? -1 : 1
-    let yaw = c.steer * most * way
-    // Assist: follow part of the bend for the player, but never turn faster than the car can.
-    if (this.assist.steer && !this.airborne && this.v > 2) yaw = clamp(yaw + road.curvature * this.v * this.assist.steer, -most, most)
+    // Nothing else turns the car: it goes where it is pointed, whatever the road does.
+    const yaw = c.steer * turnRate(this.v) * (this.airborne ? 0.25 : hand ? 1.45 : 1) * (this.v < 0 ? -1 : 1)
     this.phi = wrap(this.phi + yaw * dt)
-    // Assist: about to run into a barrier? Ease the nose back along the road.
-    const wide = Math.abs(this.d + this.v * Math.sin(this.psi) * 0.4) - (HALF - CAR.halfWidth - 0.25)
-    if (this.assist.steer && wide > 0 && this.d * this.phi > 0) this.phi -= this.phi * Math.min(1, this.assist.steer * 9 * Math.min(1, wide) * dt)
     this.v -= this.v * Math.min(1, Math.abs(yaw) * TURN_DRAG * dt)
-    if (!c.steer && !hand && this.v > 2) this.phi -= this.phi * Math.min(1, (STRAIGHTEN + this.assist.steer * 2) * dt)
     const grip = surface.grip * this.assist.grip * (hand ? 0.42 : 1) * (this.airborne ? 0.15 : 1)
     this.psi = wrap(this.psi + wrap(this.phi - this.psi) * (1 - Math.exp(-grip * dt)))
 
@@ -131,7 +125,7 @@ export class Car {
     this.s += ds
     this.path.settle(this, before)
 
-    this.wall()
+    this.wall(dt)
     const angle = Math.abs(wrap(this.phi - this.psi)), locked = brake > 0.5 && this.v > 14 ? 0.55 : 0
     this.slide = this.airborne || this.speed < 4 ? 0 : clamp(Math.max((angle - SLIDE) * 2.2 + (angle > SLIDE ? 0.25 : 0), locked, hand ? 0.6 : 0), 0, 1)
     this.braking = brake > 0 || hand
@@ -149,16 +143,30 @@ export class Car {
     return safe
   }
 
+  /** How far from the middle the car can go before some part of it is off the road. */
+  private get edge() { return Math.max(0.4, HALF - Math.abs(Math.sin(this.phi)) * CAR.halfLength - Math.abs(Math.cos(this.phi)) * CAR.halfWidth) }
+
+  /** Off the edge of one road at a fork and onto the other: change route, so that the steering picks the way. The car itself doesn't move. */
+  private cross() {
+    const to = this.path.across(this)
+    if (!to) return
+    const turn = this.path.at(this.lane, this.s).heading - this.path.at(to.lane, to.s).heading
+    Object.assign(this, to)
+    this.phi = wrap(this.phi + turn)
+    this.psi = wrap(this.psi + turn)
+  }
+
   /** Keep the body, not just its centre, inside the barriers: bounce off and lose the speed that went into the wall. */
-  private wall() {
-    const reach = Math.abs(Math.sin(this.phi)) * CAR.halfLength + Math.abs(Math.cos(this.phi)) * CAR.halfWidth
-    const edge = Math.max(0.4, HALF - reach), side = Math.sign(this.d)
+  private wall(dt: number) {
+    if (Math.abs(this.d) > this.edge) this.cross()
+    const { edge } = this, side = Math.sign(this.d)
     if (Math.abs(this.d) <= edge) return
     this.d = side * edge
     const into = this.v * Math.sin(this.psi) * side
     if (into <= 0) return
     this.hit = Math.max(this.hit, into)
     this.v *= 1 - Math.min(0.7, Math.sin(this.psi) ** 2 + into * 0.005) // a graze costs little; a head-on hit costs most of it
+    this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), SCRAPE * dt)
     // Leave at a shallow angle back towards the road, and swing the nose towards parallel.
     const along = Math.cos(this.psi) < 0 ? Math.PI : 0
     this.psi = wrap(along - side * Math.min(0.13, into * 0.02) * (along ? -1 : 1))

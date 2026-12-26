@@ -7,9 +7,9 @@ import { Driver, RacingLine } from './Driver'
 
 export type Mode = 'beginner' | 'expert' | 'pro'
 export const MODES: Record<Mode, { label: string; laps: number; pace: number; wits: number; assist: Assist }> = {
-  beginner: { label: 'Beginner', laps: 2, pace: 0.8, wits: 0.4, assist: { steer: 0.45, brake: true, grip: 1 } },
-  expert: { label: 'Expert', laps: 3, pace: 0.92, wits: 0.7, assist: { steer: 0.25, brake: false, grip: 1 } },
-  pro: { label: 'Pro Driver', laps: 3, pace: 1, wits: 0.95, assist: { steer: 0, brake: false, grip: 0.9 } },
+  beginner: { label: 'Beginner', laps: 2, pace: 0.8, wits: 0.4, assist: { brake: true, grip: 1 } },
+  expert: { label: 'Expert', laps: 3, pace: 0.92, wits: 0.7, assist: { brake: false, grip: 1 } },
+  pro: { label: 'Pro Driver', laps: 3, pace: 1, wits: 0.95, assist: { brake: false, grip: 0.9 } },
 }
 export const RACERS = 6
 /**

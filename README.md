@@ -7,7 +7,8 @@
 A pocket-sized racing game with 12 hand-designed tracks, six racers per race and a track builder. It runs in the browser, on a computer, tablet or phone, and can be installed to play offline.
 
 - **Race** through three stages (Street, Rally and Circuit) of four tracks. Win a track to open the next, in the same mode and any easier one. There are bridges, crossroads, a roundabout, jumps, water and forks.
-- **Beginner** has 2 laps, with help on the steering and brakes. **Expert** has 3 laps, faster rivals and a little steering help. **Pro Driver** has 3 laps at full pace, with less grip and no help.
+- **Beginner** has 2 laps, with help on the brakes. **Expert** has 3 laps, faster rivals and no help. **Pro Driver** has 3 laps at full pace, with less grip.
+- You do all the steering, in every mode. Leaning on a barrier to get round a bend costs a lot of speed, and at a fork you can steer either way from either side of the road.
 - **Time Trial** is you against the ghost of your best lap.
 - **Garage** has eight colours for your car, and shows the three it goes on: a road racer for Street, an off-roader for Rally and an F1 car for Circuit. They all drive the same.
 - **Track Builder** lets you make, save, race and share your own tracks. A shared link holds the whole track.
